@@ -1,9 +1,12 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../database/db';
+import { config } from '../config';
 import { AuthRequest } from '../middleware/auth';
 import { User, UserStatus, CompanyRole } from '../types';
+import { emailService } from '../services/emailService';
 
 export const addRecruiter = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -47,7 +50,16 @@ export const addRecruiter = async (req: AuthRequest, res: Response): Promise<voi
       return;
     }
 
-    if (!password || typeof password !== 'string' || password.length < 6) {
+    const isJuniorHr = rawCompanyRole === 'junior_hr' || req.body.isJuniorHr === true;
+
+    const rawPassword =
+      typeof password === 'string' && password.length > 0
+        ? password
+        : isJuniorHr
+          ? `${crypto.randomBytes(12).toString('base64url')}A1!`
+          : '';
+
+    if (!rawPassword || rawPassword.length < 6) {
       res.status(400).json({ message: 'Password must be at least 6 characters long.' });
       return;
     }
@@ -77,13 +89,14 @@ export const addRecruiter = async (req: AuthRequest, res: Response): Promise<voi
       return;
     }
 
-    // Newly invited or added HR members must always default to Regular HR
-    const assignedCompanyRole: CompanyRole = 'recruiter';
+    // Newly invited or added HR members can only be 'recruiter' or 'junior_hr' (never 'admin' via this endpoint)
+    const assignedCompanyRole: CompanyRole = isJuniorHr ? 'junior_hr' : 'recruiter';
     const assignedStatus: UserStatus = rawStatus === 'inactive' ? 'inactive' : 'active';
     const resolvedPhone = contactNumber || phone || '';
-    const resolvedDesignation = designation || title || 'Technical Recruiter';
+    const resolvedDesignation =
+      designation || title || (isJuniorHr ? 'Junior HR Specialist' : 'Technical Recruiter');
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
     const newRecruiter: User = {
       id: `user-recruiter-${uuidv4().substring(0, 8)}`,
@@ -93,6 +106,8 @@ export const addRecruiter = async (req: AuthRequest, res: Response): Promise<voi
       role: 'recruiter',
       companyRole: assignedCompanyRole,
       status: assignedStatus,
+      emailVerified: isJuniorHr ? false : true,
+      mustChangePassword: isJuniorHr ? true : false,
       companyId: company.id,
       companyName: company.name,
       phone: resolvedPhone.trim(),
@@ -106,6 +121,18 @@ export const addRecruiter = async (req: AuthRequest, res: Response): Promise<voi
     };
 
     await db.createUser(newRecruiter);
+
+    if (isJuniorHr) {
+      emailService
+        .sendJuniorHrInvitationEmail(
+          newRecruiter.email,
+          newRecruiter.name,
+          company.name,
+          req.user.name,
+          `${config.frontendUrl}/login`
+        )
+        .catch((err) => console.error('[recruiterController] Junior HR invitation email failed:', err));
+    }
 
     try {
       await db.createActivityLog({

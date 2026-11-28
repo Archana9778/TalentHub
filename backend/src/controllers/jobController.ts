@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { db } from '../database/db';
 import { AuthRequest } from '../middleware/auth';
 import { Job, ReportedJob, ActivityLog } from '../types';
+import { dispatchJobAlertsForPublishedJob } from '../services/jobAlertService';
 
 function sanitizeJobForAudit(job: Job): Record<string, any> {
   const { applicantsCount, viewsCount, deletedAt, deletedBy, ...clean } = job;
@@ -275,7 +276,7 @@ export const createJob = async (req: AuthRequest, res: Response): Promise<void> 
       requirements: Array.isArray(requirements) ? requirements : requirements ? [requirements] : [],
       skills: Array.isArray(skills) ? skills : skills ? (skills as string).split(',').map((s: string) => s.trim()) : [],
       benefits: Array.isArray(benefits) ? benefits : benefits ? [benefits] : [],
-      status: 'active',
+      status: req.body.status === 'draft' ? 'draft' : 'active',
       isFeatured: Boolean(isFeatured),
       applicantsCount: 0,
       viewsCount: 1,
@@ -299,6 +300,14 @@ export const createJob = async (req: AuthRequest, res: Response): Promise<void> 
     };
 
     await db.createJobWithAudit(newJob, auditLog);
+
+    if (newJob.status === 'active') {
+      setImmediate(() => {
+        dispatchJobAlertsForPublishedJob(newJob).catch((err) =>
+          console.error('[jobController] Background job alert dispatch failed:', err)
+        );
+      });
+    }
 
     res.status(201).json({
       message: 'Job created successfully.',
@@ -392,6 +401,16 @@ export const updateJob = async (req: AuthRequest, res: Response): Promise<void> 
     }
 
     const updated = await db.updateJobWithAudit(id, req.body, auditLog);
+
+    // Only trigger job alerts when a job transitions from non-active (e.g. draft) to active
+    if (updated && existing.status !== 'active' && updated.status === 'active') {
+      setImmediate(() => {
+        dispatchJobAlertsForPublishedJob(updated).catch((err) =>
+          console.error('[jobController] Background job alert dispatch on publish failed:', err)
+        );
+      });
+    }
+
     res.json({ message: 'Job updated successfully.', job: updated });
   } catch (err: any) {
     console.error('[jobController] updateJob error:', err);

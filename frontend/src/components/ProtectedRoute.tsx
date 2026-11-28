@@ -3,6 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
 import { Loading } from './Loading';
+import { ForcePasswordChangeModal } from './ForcePasswordChangeModal';
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
@@ -26,6 +27,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) 
     return <Navigate to="/candidate/dashboard" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      {user.mustChangePassword && <ForcePasswordChangeModal />}
+      <Outlet />
+    </>
+  );
 };
 

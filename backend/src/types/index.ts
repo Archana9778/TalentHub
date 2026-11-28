@@ -1,6 +1,6 @@
 export type UserRole = 'candidate' | 'recruiter' | 'admin';
 export type UserStatus = 'active' | 'inactive' | 'suspended';
-export type CompanyRole = 'admin' | 'recruiter';
+export type CompanyRole = 'admin' | 'recruiter' | 'junior_hr';
 
 export interface UserExperience {
   id?: string;
@@ -45,6 +45,9 @@ export interface User {
   companyRole?: CompanyRole;
   status: UserStatus;
   tokenVersion?: number;
+  emailVerified?: boolean;
+  emailVerifiedAt?: string;
+  mustChangePassword?: boolean;
   lastLoginAt?: string;
   passwordChangedAt?: string;
   avatarUrl?: string;
@@ -108,6 +111,36 @@ export interface RevokedToken {
   id: string;
   tokenJti: string;
   expiresAt: string;
+  createdAt: string;
+}
+
+export type OtpPurpose = 'REGISTER_VERIFY' | 'CHANGE_PASSWORD' | 'FORGOT_PASSWORD' | 'JUNIOR_HR_VERIFY';
+
+export interface EmailOtpVerification {
+  id: string;
+  userId: string;
+  email: string;
+  purpose: OtpPurpose;
+  otpHash: string;
+  tokenHash?: string | null;
+  attempts: number;
+  maxAttempts: number;
+  expiresAt: string;
+  verifiedAt?: string | null;
+  usedAt?: string | null;
+  createdAt: string;
+}
+
+export interface JobAlertNotification {
+  id: string;
+  jobId: string;
+  candidateId: string;
+  alertId?: string | null;
+  recipientEmail: string;
+  status: 'pending' | 'sent' | 'failed';
+  attempts: number;
+  lastError?: string | null;
+  sentAt?: string | null;
   createdAt: string;
 }
 

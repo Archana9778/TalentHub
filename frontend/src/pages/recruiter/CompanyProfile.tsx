@@ -56,11 +56,32 @@ export const CompanyProfile: React.FC = () => {
   // Password change state
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
+    otp: '',
     newPassword: '',
     confirmPassword: '',
   });
+  const [otpSent, setOtpSent] = useState(false);
+  const [requestingOtp, setRequestingOtp] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordFeedback, setPasswordFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const handleRequestPasswordOtp = async () => {
+    setPasswordFeedback(null);
+    if (!passwordForm.currentPassword) {
+      setPasswordFeedback({ type: 'error', message: 'Enter your current password first to request an email OTP.' });
+      return;
+    }
+    try {
+      setRequestingOtp(true);
+      const res = await api.requestChangePasswordOtp(passwordForm.currentPassword);
+      setOtpSent(true);
+      setPasswordFeedback({ type: 'success', message: res.message || 'Verification code sent to your email.' });
+    } catch (err: any) {
+      setPasswordFeedback({ type: 'error', message: err.message || 'Failed to send verification code.' });
+    } finally {
+      setRequestingOtp(false);
+    }
+  };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,6 +89,10 @@ export const CompanyProfile: React.FC = () => {
 
     if (!passwordForm.currentPassword) {
       setPasswordFeedback({ type: 'error', message: 'Current password is required.' });
+      return;
+    }
+    if (!passwordForm.otp.trim()) {
+      setPasswordFeedback({ type: 'error', message: 'Please enter the 6-digit email verification code.' });
       return;
     }
     if (passwordForm.newPassword.length < 8) {
@@ -83,7 +108,8 @@ export const CompanyProfile: React.FC = () => {
       setChangingPassword(true);
       const res = await api.changePassword(passwordForm);
       setPasswordFeedback({ type: 'success', message: res.message || 'Password changed successfully.' });
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordForm({ currentPassword: '', otp: '', newPassword: '', confirmPassword: '' });
+      setOtpSent(false);
     } catch (err: any) {
       setPasswordFeedback({ type: 'error', message: err.message || 'Failed to change password.' });
     } finally {
@@ -674,11 +700,36 @@ export const CompanyProfile: React.FC = () => {
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Current Password <span className="text-rose-500">*</span>
             </label>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                placeholder="Enter your current password"
+                className="flex-1 px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                onClick={handleRequestPasswordOtp}
+                disabled={requestingOtp}
+                className="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 shrink-0"
+              >
+                {requestingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send Email OTP'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Email Verification Code (OTP) <span className="text-rose-500">*</span>
+            </label>
             <input
-              type="password"
-              value={passwordForm.currentPassword}
-              onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-              placeholder="Enter your current password"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={passwordForm.otp}
+              onChange={(e) => setPasswordForm({ ...passwordForm, otp: e.target.value.replace(/\D/g, '') })}
+              placeholder="Enter 6-digit code sent to your email"
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
             />
           </div>

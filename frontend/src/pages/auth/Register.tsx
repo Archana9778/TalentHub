@@ -100,6 +100,8 @@ export const Register: React.FC = () => {
 
       if (newUser.role === 'recruiter') {
         navigate('/recruiter/dashboard');
+      } else if (newUser.emailVerified === false) {
+        navigate(`/verify-email?email=${encodeURIComponent(newUser.email)}`);
       } else {
         navigate('/candidate/dashboard');
       }

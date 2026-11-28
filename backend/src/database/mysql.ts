@@ -42,15 +42,30 @@ class MySqlDatabase {
       multipleStatements: true,
       ssl: config.db.ssl,
     });
-    console.log(`[TalentHub MySQL] Connecting to MySQL at ${config.db.host}:${config.db.port} (database: ${config.db.database})...`);
-    try {
-      const connection = await pool.getConnection();
-      connection.release();
-    } catch (err: any) {
+    console.log(`[TalentHub MySQL] Connecting to MySQL at ${config.db.host}:${config.db.port} (database: ${config.db.database}, ssl: ${Boolean(config.db.ssl)})...`);
+    const maxAttempts = 3;
+    let lastConnErr: any = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const connection = await pool.getConnection();
+        connection.release();
+        lastConnErr = null;
+        break;
+      } catch (err: any) {
+        lastConnErr = err;
+        const code = typeof err?.code === 'string' ? err.code : 'UNKNOWN';
+        const errno = err?.errno !== undefined ? ` errno=${err.errno}` : '';
+        console.error(`[Startup:MySQL] Connection attempt ${attempt}/${maxAttempts} failed (${code}${errno}): ${err?.message || 'Unknown error'}`);
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+    }
+    if (lastConnErr) {
       this.isConnected = false;
       await pool.end().catch(() => undefined);
-      const code = typeof err?.code === 'string' ? ` (${err.code})` : '';
-      throw new Error(`Required MySQL database at ${config.db.host}:${config.db.port}/${config.db.database} is unavailable${code}. Verify DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, and that MySQL is running.`);
+      const code = typeof lastConnErr?.code === 'string' ? ` (${lastConnErr.code})` : '';
+      throw new Error(`[Startup:MySQL] Required MySQL database at ${config.db.host}:${config.db.port}/${config.db.database} is unavailable${code}: ${lastConnErr?.message || 'Connection failed'}`);
     }
 
     this.pool = pool;
@@ -62,7 +77,7 @@ class MySqlDatabase {
       this.isConnected = false;
       this.pool = null;
       await pool.end().catch(() => undefined);
-      throw new Error(err instanceof Error ? err.message : 'MySQL connected, but schema migration failed. Existing data was not intentionally deleted.');
+      throw new Error(err instanceof Error ? err.message : '[Startup:MySQL] MySQL connected, but schema migration failed. Existing data was not intentionally deleted.');
     }
   }
 
@@ -153,9 +168,13 @@ class MySqlDatabase {
       await this.ensureCompanyProfileColumns();
       migrationStep = 'syncRecruiterCompanyAssociations';
       await this.syncRecruiterCompanyAssociations();
+      migrationStep = 'V8__email_verification_otp_job_alerts.sql';
+      await this.ensureEmailVerificationAndAlertTables();
     } catch (migrationErr: any) {
       const code = typeof migrationErr?.code === 'string' ? ` (${migrationErr.code})` : '';
-      throw new Error(`MySQL migration step ${migrationStep} failed${code}. Check database permissions, existing schema compatibility, and migration files; existing data was not intentionally deleted.`);
+      const detail = migrationErr?.sqlMessage || migrationErr?.message || 'Unknown migration error';
+      console.error(`[Startup:MySQL] Migration step "${migrationStep}" failed${code}: ${detail}`);
+      throw new Error(`[Startup:MySQL] MySQL migration step ${migrationStep} failed${code}: ${detail}`);
     }
   }
 
@@ -594,6 +613,71 @@ class MySqlDatabase {
     } catch (syncErr) {
       console.warn('[TalentHub MySQL] Non-fatal warning syncing recruiter company associations:', syncErr);
     }
+  }
+
+  private async ensureEmailVerificationAndAlertTables(): Promise<void> {
+    if (!this.pool) throw new Error('MySQL pool is not initialized.');
+
+    // 1. Additive columns on users table (existing users default to email_verified = TRUE, must_change_password = FALSE)
+    const userColumns: Array<[string, string]> = [
+      ['email_verified', 'BOOLEAN NOT NULL DEFAULT TRUE'],
+      ['email_verified_at', 'TIMESTAMP NULL'],
+      ['must_change_password', 'BOOLEAN NOT NULL DEFAULT FALSE'],
+    ];
+
+    for (const [column, definition] of userColumns) {
+      const [rows] = await this.pool.query<any[]>(
+        'SELECT COUNT(*) AS count FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?',
+        [config.db.database, 'users', column]
+      );
+      if (Number(rows?.[0]?.count || 0) === 0) {
+        await this.pool.query(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
+      }
+    }
+
+    // 2. Email OTP & Verification Token Records
+    await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS email_otp_verifications (
+        id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL,
+        email VARCHAR(191) NOT NULL,
+        purpose VARCHAR(32) NOT NULL,
+        otp_hash VARCHAR(128) NOT NULL,
+        token_hash VARCHAR(128) NULL,
+        attempts INT NOT NULL DEFAULT 0,
+        max_attempts INT NOT NULL DEFAULT 5,
+        expires_at TIMESTAMP NOT NULL,
+        verified_at TIMESTAMP NULL,
+        used_at TIMESTAMP NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_otp_user_purpose (user_id, purpose),
+        INDEX idx_otp_email_purpose (email, purpose),
+        INDEX idx_otp_token_hash (token_hash),
+        INDEX idx_otp_expires (expires_at),
+        CONSTRAINT fk_otp_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
+    // 3. Candidate Job Alert Notification Outbox
+    await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS job_alert_notifications (
+        id VARCHAR(64) PRIMARY KEY,
+        job_id VARCHAR(64) NOT NULL,
+        candidate_id VARCHAR(64) NOT NULL,
+        alert_id VARCHAR(64) NULL,
+        recipient_email VARCHAR(191) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'pending',
+        attempts INT NOT NULL DEFAULT 0,
+        last_error VARCHAR(500) NULL,
+        sent_at TIMESTAMP NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_job_candidate_alert (job_id, candidate_id),
+        INDEX idx_jan_status (status),
+        INDEX idx_jan_job (job_id),
+        CONSTRAINT fk_jan_job FOREIGN KEY (job_id) REFERENCES jobs (id) ON DELETE CASCADE,
+        CONSTRAINT fk_jan_candidate FOREIGN KEY (candidate_id) REFERENCES users (id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
   }
 
   async close(): Promise<void> {

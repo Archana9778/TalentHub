@@ -1,6 +1,6 @@
 export type UserRole = 'candidate' | 'recruiter' | 'admin';
 export type UserStatus = 'active' | 'inactive' | 'suspended';
-export type CompanyRole = 'admin' | 'recruiter';
+export type CompanyRole = 'admin' | 'recruiter' | 'junior_hr';
 
 export interface UserExperience {
   id?: string;
@@ -160,6 +160,8 @@ export interface User {
   role: UserRole;
   companyRole?: CompanyRole;
   status: UserStatus;
+  emailVerified?: boolean;
+  mustChangePassword?: boolean;
   avatarUrl?: string;
   companyId?: string;
   companyName?: string;

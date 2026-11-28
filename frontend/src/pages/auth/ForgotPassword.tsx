@@ -145,10 +145,17 @@ export const ForgotPassword: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-2">
+                <Link
+                  to={`/reset-password?email=${encodeURIComponent(email.trim().toLowerCase())}`}
+                  className="w-full saas-btn-primary justify-center text-xs py-2.5 flex items-center gap-2"
+                >
+                  <span>Enter 6-Digit Verification Code</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
                 <Link
                   to="/login"
-                  className="w-full saas-btn-primary justify-center text-xs py-2.5 flex items-center gap-2"
+                  className="w-full justify-center text-xs py-2 flex items-center gap-2 text-slate-600 hover:text-slate-900"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Return to Sign In</span>

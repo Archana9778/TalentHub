@@ -142,9 +142,14 @@ const PORT = config.port;
 let serverInstance: any = null;
 
 const startServer = async () => {
-  // Initialize Database before accepting requests
-  await db.initialize();
+  console.log(`[Startup] Initializing TalentHub Backend (env=${config.nodeEnv}, dbMode=${config.dbMode}, storage=${config.storage.provider}, port=${PORT})...`);
 
+  // Initialize Database before accepting requests
+  console.log('[Startup:Database] Initializing database connection and schema...');
+  await db.initialize();
+  console.log('[Startup:Database] Database initialization complete.');
+
+  console.log(`[Startup:HTTP] Binding Express server on port ${PORT}...`);
   serverInstance = app.listen(PORT, () => {
     console.log(`====================================================`);
     console.log(`🚀 TalentHub Backend running on http://localhost:${PORT}`);
@@ -176,7 +181,8 @@ export default app;
 
 if (process.env.NODE_ENV !== 'test' && process.env.TEST_IN_PROCESS !== 'true') {
   startServer().catch((err) => {
-    console.error('[TalentHub Backend] Failed to start server:', err);
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[TalentHub Backend] Failed to start server: ${message}`);
     process.exit(1);
   });
 }

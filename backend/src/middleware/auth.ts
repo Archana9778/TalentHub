@@ -99,6 +99,40 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
       return;
     }
 
+    // Block unverified accounts from accessing protected APIs directly
+    if (user.emailVerified === false) {
+      const allowedUnverifiedPaths = [
+        '/api/auth/logout',
+        '/api/auth/verify-email',
+        '/api/auth/resend-verification',
+      ];
+      if (!allowedUnverifiedPaths.some((p) => req.originalUrl.startsWith(p))) {
+        res.status(403).json({
+          code: 'EMAIL_NOT_VERIFIED',
+          message: 'Please verify your email address before accessing this resource.',
+        });
+        return;
+      }
+    }
+
+    // Block accounts with forced password change (e.g. Junior HR first login) from bypassing via direct API calls
+    if (user.mustChangePassword === true) {
+      const allowedPasswordChangePaths = [
+        '/api/auth/me',
+        '/api/auth/logout',
+        '/api/auth/change-password',
+        '/api/auth/verify-email',
+        '/api/auth/resend-verification',
+      ];
+      if (!allowedPasswordChangePaths.some((p) => req.originalUrl.startsWith(p))) {
+        res.status(403).json({
+          code: 'MUST_CHANGE_PASSWORD',
+          message: 'You must change your temporary password before accessing the platform.',
+        });
+        return;
+      }
+    }
+
     req.user = user;
     req.tokenJti = decoded.jti;
     req.tokenExp = decoded.exp;

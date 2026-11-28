@@ -20,7 +20,13 @@ interface AuthContextType {
   }) => Promise<User>;
   logout: () => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
-  resetPassword: (payload: { token: string; newPassword: string; confirmPassword?: string }) => Promise<void>;
+  resetPassword: (payload: {
+    token?: string;
+    email?: string;
+    otp?: string;
+    newPassword: string;
+    confirmPassword?: string;
+  }) => Promise<void>;
   updateCurrentUser: (updates: Partial<User>) => void;
 }
 
@@ -76,9 +82,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const data = await api.register(payload);
-      setToken(data.token);
-      setTokenState(data.token);
-      setUser(data.user);
+      if (data.token && !data.requiresVerification) {
+        setToken(data.token);
+        setTokenState(data.token);
+        setUser(data.user);
+      }
       return data.user;
     } finally {
       setIsLoading(false);
@@ -102,7 +110,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetPassword = async (payload: {
-    token: string;
+    token?: string;
+    email?: string;
+    otp?: string;
     newPassword: string;
     confirmPassword?: string;
   }): Promise<void> => {

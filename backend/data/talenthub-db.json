@@ -3,7 +3,7 @@
     {
       "id": "user-admin-1",
       "email": "admin@talenthub.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "Eleanor Vance",
       "role": "admin",
       "companyRole": "admin",
@@ -16,13 +16,13 @@
       "avatarUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150",
       "bio": "TalentHub System Director & Governance Lead",
       "createdAt": "2026-01-10T08:00:00Z",
-      "lastLoginAt": "2026-11-20T05:01:53.616Z",
-      "updatedAt": "2026-11-20T05:01:53.617Z"
+      "lastLoginAt": "2026-11-28T08:19:58.271Z",
+      "updatedAt": "2026-11-28T08:19:58.281Z"
     },
     {
       "id": "user-recruiter-1",
       "email": "recruiter@techcorp.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "Sarah Jenkins",
       "role": "recruiter",
       "companyRole": "admin",
@@ -37,13 +37,13 @@
       "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150",
       "bio": "Hiring top engineering talent for cloud infrastructure and distributed systems.",
       "createdAt": "2026-01-15T09:30:00Z",
-      "lastLoginAt": "2026-11-20T05:02:13.093Z",
-      "updatedAt": "2026-11-20T05:02:13.093Z"
+      "lastLoginAt": "2026-11-28T08:20:30.917Z",
+      "updatedAt": "2026-11-28T08:20:30.917Z"
     },
     {
       "id": "user-recruiter-2",
       "email": "hiring@nexusaidata.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "Michael Chang",
       "role": "recruiter",
       "companyRole": "admin",
@@ -58,13 +58,13 @@
       "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
       "bio": "Building world-class AI, ML and LLM product teams.",
       "createdAt": "2026-01-20T10:15:00Z",
-      "lastLoginAt": "2026-11-20T05:01:53.743Z",
-      "updatedAt": "2026-11-20T05:01:53.743Z"
+      "lastLoginAt": "2026-11-28T08:19:58.520Z",
+      "updatedAt": "2026-11-28T08:19:58.520Z"
     },
     {
       "id": "user-recruiter-3",
       "email": "marcus.recruiter@techcorp.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "Marcus Vance",
       "role": "recruiter",
       "companyRole": "recruiter",
@@ -79,23 +79,23 @@
       "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
       "bio": "Focused on backend, cloud engineering, and Kubernetes talent.",
       "createdAt": "2026-01-25T09:00:00Z",
-      "lastLoginAt": "2026-11-20T05:01:53.805Z",
-      "updatedAt": "2026-11-20T05:01:53.805Z"
+      "lastLoginAt": "2026-11-28T08:19:58.611Z",
+      "updatedAt": "2026-11-28T08:19:58.611Z"
     },
     {
       "id": "user-candidate-1",
       "email": "candidate@talenthub.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "Alex Morgan",
       "role": "candidate",
       "status": "active",
-      "title": "Lead Full Stack TypeScript Architect",
+      "title": "Senior Full-Stack Cloud Engineer",
       "designation": "Senior Full-Stack Cloud Engineer",
-      "location": "San Francisco, CA",
-      "phone": "+1 (555) 987-6543",
+      "location": "Seattle, WA",
+      "phone": "+1 (555) 432-8765",
       "contactNumber": "+1 (555) 432-8765",
       "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
-      "bio": "Seasoned full stack engineer with deep expertise in cloud architectures and TypeScript ecosystems.",
+      "bio": "Passionate full-stack developer with 6+ years of expertise in React, TypeScript, Spring Boot, MySQL, and Microsoft Azure Cloud.",
       "skills": [
         "React",
         "TypeScript",
@@ -106,8 +106,7 @@
         "Azure",
         "Docker",
         "Kubernetes",
-        "Tailwind CSS",
-        "Terraform"
+        "Tailwind CSS"
       ],
       "experience": [
         {
@@ -153,13 +152,13 @@
         "extractedAt": "2026-01-22T14:30:00Z"
       },
       "createdAt": "2026-01-22T11:00:00Z",
-      "lastLoginAt": "2026-11-20T05:02:13.224Z",
-      "updatedAt": "2026-11-20T05:02:13.234Z"
+      "lastLoginAt": "2026-11-28T08:19:58.705Z",
+      "updatedAt": "2026-11-28T08:19:58.705Z"
     },
     {
       "id": "user-candidate-2",
       "email": "david.chen@example.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "David Chen",
       "role": "candidate",
       "status": "active",
@@ -204,7 +203,7 @@
     {
       "id": "user-candidate-3",
       "email": "priya.patel@example.com",
-      "password": "$2a$10$cF8cGOyP6pv7Lmq.x3ccX..y4bcpC7uOUqptlu9duUjBF9yORF/sK",
+      "password": "$2a$10$mJ40qBDNxdtPs3ZMVFzizevNk0nQlDCGvzMsqavqptNUNfZj0KXqC",
       "name": "Priya Patel",
       "role": "candidate",
       "status": "active",
@@ -246,13 +245,15 @@
       "createdAt": "2026-02-01T16:20:00Z"
     },
     {
-      "id": "user-recruiter-44fb0a98",
+      "id": "user-recruiter-d94d0fb0",
       "email": "elena.rostova@techcorp.com",
-      "password": "$2a$10$rWNC2zR/Jud7O2wMo7VzdOSOQAsxAh/SBJRno7fbZZy8/5A6xP29e",
+      "password": "$2a$10$K45SRyImzGtcAWf9Xjikmu51EMERxBc33pKiOYQB64BhBdc6GF/Sm",
       "name": "Elena Rostova",
       "role": "recruiter",
       "companyRole": "recruiter",
       "status": "active",
+      "emailVerified": true,
+      "mustChangePassword": false,
       "companyId": "comp-1",
       "companyName": "CloudScale Technologies",
       "phone": "+1 (555) 444-9999",
@@ -261,8 +262,55 @@
       "designation": "Lead Global Sourcing Partner",
       "location": "San Francisco, CA & Remote",
       "avatarUrl": "https://api.dicebear.com/7.x/initials/svg?seed=Elena%20Rostova",
-      "createdAt": "2026-11-20T05:01:53.942Z",
-      "updatedAt": "2026-11-20T05:01:53.954Z"
+      "createdAt": "2026-11-28T08:19:58.822Z",
+      "updatedAt": "2026-11-28T08:19:58.852Z"
+    },
+    {
+      "id": "user-0411e2c3",
+      "email": "cand.verify.1795854029553@test.com",
+      "password": "$2a$10$/gMlRQsyf4E/PocYAb0OPu7ZBY7PT5wwxorOJO0rY3VLFfK6hwBQS",
+      "name": "Verify Candidate",
+      "role": "candidate",
+      "status": "active",
+      "tokenVersion": 3,
+      "emailVerified": true,
+      "mustChangePassword": false,
+      "lastLoginAt": "2026-11-28T08:20:31.096Z",
+      "title": "Software Engineer",
+      "location": "Remote, US",
+      "avatarUrl": "https://api.dicebear.com/7.x/initials/svg?seed=Verify%20Candidate",
+      "skills": [],
+      "experience": [],
+      "education": [],
+      "createdAt": "2026-11-28T08:20:29.679Z",
+      "emailVerifiedAt": "2026-11-28T08:20:29.861Z",
+      "updatedAt": "2026-11-28T08:20:31.096Z",
+      "passwordChangedAt": "2026-11-28T08:20:30.745Z"
+    },
+    {
+      "id": "user-recruiter-8f6c67a2",
+      "email": "junior.hr.1795854029553@techcorp.com",
+      "password": "$2a$10$CYW5EKjVDEBxRVIf6Tm3CufA7ZI7q5XuiZfXQDReJmNABPv4/4L.W",
+      "name": "Junior HR User",
+      "role": "recruiter",
+      "companyRole": "junior_hr",
+      "status": "active",
+      "emailVerified": true,
+      "mustChangePassword": false,
+      "companyId": "comp-1",
+      "companyName": "CloudScale Technologies",
+      "phone": "",
+      "contactNumber": "",
+      "title": "Junior HR Specialist",
+      "designation": "Junior HR Specialist",
+      "location": "San Francisco, CA & Remote",
+      "avatarUrl": "https://api.dicebear.com/7.x/initials/svg?seed=Junior%20HR%20User",
+      "createdAt": "2026-11-28T08:20:31.284Z",
+      "updatedAt": "2026-11-28T08:20:31.774Z",
+      "emailVerifiedAt": "2026-11-28T08:20:31.406Z",
+      "lastLoginAt": "2026-11-28T08:20:31.489Z",
+      "tokenVersion": 2,
+      "passwordChangedAt": "2026-11-28T08:20:31.774Z"
     }
   ],
   "companies": [
@@ -331,7 +379,7 @@
       "createdAt": "2026-01-18T15:00:00Z"
     },
     {
-      "id": "comp-a122ddb0",
+      "id": "comp-1abb9fd3",
       "name": "Apex Quantum Cloud",
       "description": "Updated description for Apex Quantum Cloud enterprise platforms.",
       "logo": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120",
@@ -344,8 +392,8 @@
       "industry": "Quantum Computing",
       "size": "200-500 employees",
       "verified": true,
-      "createdAt": "2026-11-20T05:01:53.874Z",
-      "updatedAt": "2026-11-20T05:01:53.878Z"
+      "createdAt": "2026-11-28T08:19:58.718Z",
+      "updatedAt": "2026-11-28T08:19:58.732Z"
     }
   ],
   "categories": [
@@ -354,7 +402,7 @@
       "name": "Full Stack & Web Engineering",
       "description": "Modern frontend, backend APIs, microservices, and reactive full-stack web applications.",
       "icon": "Code2",
-      "jobCount": 2
+      "jobCount": 4
     },
     {
       "id": "cat-2",
@@ -379,6 +427,67 @@
     }
   ],
   "jobs": [
+    {
+      "id": "job-13fd0af1",
+      "title": "Senior Kubernetes Engineer",
+      "companyId": "comp-1",
+      "companyName": "CloudScale Technologies",
+      "companyLogo": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120",
+      "recruiterId": "user-recruiter-1",
+      "recruiterName": "Sarah Jenkins",
+      "categoryId": "cat-1",
+      "categoryName": "Full Stack & Web Engineering",
+      "location": "Remote",
+      "workplaceType": "Hybrid",
+      "jobType": "Full-time",
+      "experienceLevel": "Mid-level",
+      "salaryMin": 100000,
+      "salaryMax": 140000,
+      "salaryCurrency": "USD",
+      "description": "Build cloud-native Kubernetes platforms.",
+      "requirements": [],
+      "skills": [
+        "Kubernetes",
+        "Docker"
+      ],
+      "benefits": [],
+      "status": "active",
+      "isFeatured": false,
+      "applicantsCount": 0,
+      "viewsCount": 1,
+      "expiresAt": "2026-12-31T23:59:59Z",
+      "createdAt": "2026-11-28T08:20:31.808Z",
+      "updatedAt": "2026-11-28T08:20:31.808Z"
+    },
+    {
+      "id": "job-2fd9e711",
+      "title": "Draft Kubernetes Architect",
+      "companyId": "comp-1",
+      "companyName": "CloudScale Technologies",
+      "companyLogo": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120",
+      "recruiterId": "user-recruiter-1",
+      "recruiterName": "Sarah Jenkins",
+      "categoryId": "cat-1",
+      "categoryName": "Full Stack & Web Engineering",
+      "location": "Remote",
+      "workplaceType": "Hybrid",
+      "jobType": "Full-time",
+      "experienceLevel": "Mid-level",
+      "salaryMin": 100000,
+      "salaryMax": 140000,
+      "salaryCurrency": "USD",
+      "description": "Draft role",
+      "requirements": [],
+      "skills": [],
+      "benefits": [],
+      "status": "draft",
+      "isFeatured": false,
+      "applicantsCount": 0,
+      "viewsCount": 1,
+      "expiresAt": "2026-12-31T23:59:59Z",
+      "createdAt": "2026-11-28T08:20:31.800Z",
+      "updatedAt": "2026-11-28T08:20:31.800Z"
+    },
     {
       "id": "job-1",
       "title": "Senior Full Stack Engineer (React + Spring Boot)",
@@ -427,7 +536,7 @@
       "viewsCount": 248,
       "expiresAt": "2026-12-31T23:59:59Z",
       "createdAt": "2026-02-01T10:00:00Z",
-      "updatedAt": "2026-11-20T05:01:53.963Z"
+      "updatedAt": "2026-11-28T08:19:58.879Z"
     },
     {
       "id": "job-2",
@@ -632,14 +741,14 @@
           "previousStage": "Applied",
           "changedBy": "user-recruiter-1",
           "changedByName": "Sarah Jenkins",
-          "changedAt": "2026-11-20T05:01:53.992Z",
+          "changedAt": "2026-11-28T08:19:58.942Z",
           "comment": "Valid move",
           "reason": "Valid move",
           "isAdminOverride": false
         }
       ],
-      "createdAt": "2026-11-20T05:01:53.988Z",
-      "updatedAt": "2026-11-20T05:01:53.994Z"
+      "createdAt": "2026-11-28T08:19:58.937Z",
+      "updatedAt": "2026-11-28T08:19:58.945Z"
     },
     {
       "id": "app-1",
@@ -706,7 +815,7 @@
         }
       ],
       "createdAt": "2026-02-02T11:00:00Z",
-      "updatedAt": "2026-11-20T05:01:53.964Z"
+      "updatedAt": "2026-11-28T08:19:58.882Z"
     },
     {
       "id": "app-2",
@@ -838,14 +947,14 @@
           "previousStage": "Screening",
           "changedBy": "user-recruiter-1",
           "changedByName": "Sarah Jenkins",
-          "changedAt": "2026-11-20T05:01:53.986Z",
+          "changedAt": "2026-11-28T08:19:58.930Z",
           "comment": "Position closed due to team budget restructuring.",
           "reason": "Position closed due to team budget restructuring.",
           "isAdminOverride": false
         }
       ],
       "createdAt": "2026-02-14T09:15:00Z",
-      "updatedAt": "2026-11-20T05:01:53.987Z"
+      "updatedAt": "2026-11-28T08:19:58.934Z"
     },
     {
       "id": "app-4",
@@ -896,7 +1005,7 @@
           "previousStage": "Applied",
           "changedBy": "user-recruiter-1",
           "changedByName": "Sarah Jenkins",
-          "changedAt": "2026-11-20T05:01:53.972Z",
+          "changedAt": "2026-11-28T08:19:58.899Z",
           "comment": "Candidate background checked. Moving to initial screening.",
           "reason": "Candidate background checked. Moving to initial screening.",
           "isAdminOverride": false
@@ -906,7 +1015,7 @@
           "previousStage": "Screening",
           "changedBy": "user-recruiter-1",
           "changedByName": "Sarah Jenkins",
-          "changedAt": "2026-11-20T05:01:53.976Z",
+          "changedAt": "2026-11-28T08:19:58.907Z",
           "comment": "Screening passed. Scheduling technical round.",
           "reason": "Screening passed. Scheduling technical round.",
           "isAdminOverride": false
@@ -916,7 +1025,7 @@
           "previousStage": "Interview",
           "changedBy": "user-recruiter-1",
           "changedByName": "Sarah Jenkins",
-          "changedAt": "2026-11-20T05:01:53.979Z",
+          "changedAt": "2026-11-28T08:19:58.915Z",
           "comment": "Candidate aced all rounds. Formal offer extended.",
           "reason": "Candidate aced all rounds. Formal offer extended.",
           "isAdminOverride": false
@@ -926,14 +1035,14 @@
           "previousStage": "Offer",
           "changedBy": "user-recruiter-1",
           "changedByName": "Sarah Jenkins",
-          "changedAt": "2026-11-20T05:01:53.982Z",
+          "changedAt": "2026-11-28T08:19:58.922Z",
           "comment": "Offer accepted! Candidate signed contract.",
           "reason": "Offer accepted! Candidate signed contract.",
           "isAdminOverride": false
         }
       ],
       "createdAt": "2026-02-05T12:00:00Z",
-      "updatedAt": "2026-11-20T05:01:53.983Z",
+      "updatedAt": "2026-11-28T08:19:58.926Z",
       "interviewDate": "2026-03-01T14:00:00Z",
       "interviewType": "Technical Round"
     }
@@ -953,6 +1062,18 @@
     }
   ],
   "jobAlerts": [
+    {
+      "id": "alert-95bb9438",
+      "userId": "user-0411e2c3",
+      "title": "Kubernetes Alerts",
+      "keywords": "Kubernetes",
+      "category": "all",
+      "location": "Remote",
+      "jobType": "Full-time",
+      "frequency": "daily",
+      "isActive": true,
+      "createdAt": "2026-11-28T08:20:31.792Z"
+    },
     {
       "id": "alert-1",
       "userId": "user-candidate-1",
@@ -1070,25 +1191,25 @@
       "reason": "Application received."
     },
     {
-      "id": "hist-f31d60a4",
+      "id": "hist-12e773ef",
       "applicationId": "app-4",
       "previousStatus": "Applied",
       "newStatus": "Screening",
       "changedBy": "user-recruiter-1",
       "changedByName": "Sarah Jenkins",
-      "timestamp": "2026-11-20T05:01:53.972Z",
+      "timestamp": "2026-11-28T08:19:58.899Z",
       "reason": "Candidate background checked. Moving to initial screening.",
       "comments": "Candidate background checked. Moving to initial screening.",
       "isAdminOverride": false
     },
     {
-      "id": "hist-484cf726",
+      "id": "hist-937b4054",
       "applicationId": "app-4",
       "previousStatus": "Screening",
       "newStatus": "Interview",
       "changedBy": "user-recruiter-1",
       "changedByName": "Sarah Jenkins",
-      "timestamp": "2026-11-20T05:01:53.976Z",
+      "timestamp": "2026-11-28T08:19:58.907Z",
       "reason": "Screening passed. Scheduling technical round.",
       "comments": "Screening passed. Scheduling technical round.",
       "isAdminOverride": false,
@@ -1096,59 +1217,184 @@
       "interviewType": "Technical Round"
     },
     {
-      "id": "hist-386a9c3f",
+      "id": "hist-e4f21d1b",
       "applicationId": "app-4",
       "previousStatus": "Interview",
       "newStatus": "Offer",
       "changedBy": "user-recruiter-1",
       "changedByName": "Sarah Jenkins",
-      "timestamp": "2026-11-20T05:01:53.979Z",
+      "timestamp": "2026-11-28T08:19:58.915Z",
       "reason": "Candidate aced all rounds. Formal offer extended.",
       "comments": "Candidate aced all rounds. Formal offer extended.",
       "isAdminOverride": false
     },
     {
-      "id": "hist-b547307f",
+      "id": "hist-7519a3e7",
       "applicationId": "app-4",
       "previousStatus": "Offer",
       "newStatus": "Hired",
       "changedBy": "user-recruiter-1",
       "changedByName": "Sarah Jenkins",
-      "timestamp": "2026-11-20T05:01:53.982Z",
+      "timestamp": "2026-11-28T08:19:58.922Z",
       "reason": "Offer accepted! Candidate signed contract.",
       "comments": "Offer accepted! Candidate signed contract.",
       "isAdminOverride": false
     },
     {
-      "id": "hist-3c78965e",
+      "id": "hist-b2201259",
       "applicationId": "app-3",
       "previousStatus": "Screening",
       "newStatus": "Rejected",
       "changedBy": "user-recruiter-1",
       "changedByName": "Sarah Jenkins",
-      "timestamp": "2026-11-20T05:01:53.986Z",
+      "timestamp": "2026-11-28T08:19:58.930Z",
       "reason": "Position closed due to team budget restructuring.",
       "isAdminOverride": false
     },
     {
-      "id": "hist-5607a2fe",
+      "id": "hist-4c8eeddd",
       "applicationId": "app-test-invalid",
       "previousStatus": "Applied",
       "newStatus": "Screening",
       "changedBy": "user-recruiter-1",
       "changedByName": "Sarah Jenkins",
-      "timestamp": "2026-11-20T05:01:53.992Z",
+      "timestamp": "2026-11-28T08:19:58.942Z",
       "reason": "Valid move",
       "comments": "Valid move",
       "isAdminOverride": false
     }
   ],
-  "passwordResetTokens": [],
+  "passwordResetTokens": [
+    {
+      "id": "rst-a14015a6",
+      "userId": "user-0411e2c3",
+      "tokenHash": "4a906a29520184b600e4ab803749094884945cc3aa70cc05069394feb78dcca9",
+      "expiresAt": "2026-11-28T08:35:30.558Z",
+      "usedAt": "2026-11-28T08:20:30.605Z",
+      "createdAt": "2026-11-28T08:20:30.558Z"
+    }
+  ],
   "revokedTokens": [],
   "resumeDocuments": [],
   "activityLogs": [
     {
-      "id": "act-5fbe807b",
+      "id": "act-c4b315ad",
+      "companyId": "comp-1",
+      "actorUserId": "user-recruiter-1",
+      "actorName": "Sarah Jenkins",
+      "action": "CREATE",
+      "module": "jobs",
+      "recordId": "job-13fd0af1",
+      "recordName": "Senior Kubernetes Engineer",
+      "oldValues": null,
+      "newValues": {
+        "id": "job-13fd0af1",
+        "title": "Senior Kubernetes Engineer",
+        "companyId": "comp-1",
+        "companyName": "CloudScale Technologies",
+        "companyLogo": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120",
+        "recruiterId": "user-recruiter-1",
+        "recruiterName": "Sarah Jenkins",
+        "categoryId": "cat-1",
+        "categoryName": "Full Stack & Web Engineering",
+        "location": "Remote",
+        "workplaceType": "Hybrid",
+        "jobType": "Full-time",
+        "experienceLevel": "Mid-level",
+        "salaryMin": 100000,
+        "salaryMax": 140000,
+        "salaryCurrency": "USD",
+        "description": "Build cloud-native Kubernetes platforms.",
+        "requirements": [],
+        "skills": [
+          "Kubernetes",
+          "Docker"
+        ],
+        "benefits": [],
+        "status": "active",
+        "isFeatured": false,
+        "expiresAt": "2026-12-31T23:59:59Z",
+        "createdAt": "2026-11-28T08:20:31.808Z",
+        "updatedAt": "2026-11-28T08:20:31.808Z"
+      },
+      "createdAt": "2026-11-28T08:20:31.808Z"
+    },
+    {
+      "id": "act-fa55f7c6",
+      "companyId": "comp-1",
+      "actorUserId": "user-recruiter-1",
+      "actorName": "Sarah Jenkins",
+      "action": "CREATE",
+      "module": "jobs",
+      "recordId": "job-2fd9e711",
+      "recordName": "Draft Kubernetes Architect",
+      "oldValues": null,
+      "newValues": {
+        "id": "job-2fd9e711",
+        "title": "Draft Kubernetes Architect",
+        "companyId": "comp-1",
+        "companyName": "CloudScale Technologies",
+        "companyLogo": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120",
+        "recruiterId": "user-recruiter-1",
+        "recruiterName": "Sarah Jenkins",
+        "categoryId": "cat-1",
+        "categoryName": "Full Stack & Web Engineering",
+        "location": "Remote",
+        "workplaceType": "Hybrid",
+        "jobType": "Full-time",
+        "experienceLevel": "Mid-level",
+        "salaryMin": 100000,
+        "salaryMax": 140000,
+        "salaryCurrency": "USD",
+        "description": "Draft role",
+        "requirements": [],
+        "skills": [],
+        "benefits": [],
+        "status": "draft",
+        "isFeatured": false,
+        "expiresAt": "2026-12-31T23:59:59Z",
+        "createdAt": "2026-11-28T08:20:31.800Z",
+        "updatedAt": "2026-11-28T08:20:31.800Z"
+      },
+      "createdAt": "2026-11-28T08:20:31.801Z"
+    },
+    {
+      "id": "act-7954cc57",
+      "companyId": "comp-1",
+      "actorUserId": "user-recruiter-8f6c67a2",
+      "actorName": "Junior HR User",
+      "action": "UPDATE",
+      "module": "RECRUITER",
+      "recordId": "user-recruiter-8f6c67a2",
+      "recordName": "Junior HR User",
+      "oldValues": null,
+      "newValues": {
+        "event": "PASSWORD_CHANGED"
+      },
+      "createdAt": "2026-11-28T08:20:31.781Z"
+    },
+    {
+      "id": "act-da56d6f4",
+      "companyId": "comp-1",
+      "actorUserId": "user-recruiter-1",
+      "actorName": "Sarah Jenkins",
+      "action": "CREATE",
+      "module": "RECRUITERS",
+      "recordId": "user-recruiter-8f6c67a2",
+      "recordName": "Junior HR User",
+      "oldValues": null,
+      "newValues": {
+        "id": "user-recruiter-8f6c67a2",
+        "name": "Junior HR User",
+        "email": "junior.hr.1795854029553@techcorp.com",
+        "companyRole": "junior_hr",
+        "designation": "Junior HR Specialist",
+        "status": "active"
+      },
+      "createdAt": "2026-11-28T08:20:31.290Z"
+    },
+    {
+      "id": "act-0f3795f7",
       "companyId": "comp-1",
       "actorUserId": "user-recruiter-1",
       "actorName": "Sarah Jenkins",
@@ -1164,10 +1410,10 @@
         "recruiterId": "user-recruiter-1",
         "recruiterName": "Sarah Jenkins"
       },
-      "createdAt": "2026-11-20T05:01:53.963Z"
+      "createdAt": "2026-11-28T08:19:58.879Z"
     },
     {
-      "id": "act-d381e976",
+      "id": "act-834a0892",
       "companyId": "comp-1",
       "actorUserId": "user-recruiter-1",
       "actorName": "Sarah Jenkins",
@@ -1183,16 +1429,16 @@
         "recruiterId": "user-recruiter-3",
         "recruiterName": "Marcus Vance"
       },
-      "createdAt": "2026-11-20T05:01:53.957Z"
+      "createdAt": "2026-11-28T08:19:58.862Z"
     },
     {
-      "id": "act-508f315c",
+      "id": "act-1ca14aa9",
       "companyId": "comp-1",
       "actorUserId": "user-recruiter-1",
       "actorName": "Sarah Jenkins",
       "action": "UPDATE",
       "module": "RECRUITERS",
-      "recordId": "user-recruiter-44fb0a98",
+      "recordId": "user-recruiter-d94d0fb0",
       "recordName": "Elena Rostova",
       "oldValues": {
         "status": "inactive"
@@ -1200,16 +1446,16 @@
       "newValues": {
         "status": "active"
       },
-      "createdAt": "2026-11-20T05:01:53.955Z"
+      "createdAt": "2026-11-28T08:19:58.856Z"
     },
     {
-      "id": "act-d74aba63",
+      "id": "act-a9892ec5",
       "companyId": "comp-1",
       "actorUserId": "user-recruiter-1",
       "actorName": "Sarah Jenkins",
       "action": "UPDATE",
       "module": "RECRUITERS",
-      "recordId": "user-recruiter-44fb0a98",
+      "recordId": "user-recruiter-d94d0fb0",
       "recordName": "Elena Rostova",
       "oldValues": {
         "status": "active"
@@ -1217,16 +1463,16 @@
       "newValues": {
         "status": "inactive"
       },
-      "createdAt": "2026-11-20T05:01:53.952Z"
+      "createdAt": "2026-11-28T08:19:58.847Z"
     },
     {
-      "id": "act-af3d181f",
+      "id": "act-ef448a42",
       "companyId": "comp-1",
       "actorUserId": "user-recruiter-1",
       "actorName": "Sarah Jenkins",
       "action": "UPDATE",
       "module": "RECRUITERS",
-      "recordId": "user-recruiter-44fb0a98",
+      "recordId": "user-recruiter-d94d0fb0",
       "recordName": "Elena Rostova",
       "oldValues": {
         "phone": "+1 (555) 444-3322",
@@ -1240,36 +1486,36 @@
         "title": "Lead Global Sourcing Partner",
         "designation": "Lead Global Sourcing Partner"
       },
-      "createdAt": "2026-11-20T05:01:53.947Z"
+      "createdAt": "2026-11-28T08:19:58.837Z"
     },
     {
-      "id": "act-b518ac53",
+      "id": "act-73f81924",
       "companyId": "comp-1",
       "actorUserId": "user-recruiter-1",
       "actorName": "Sarah Jenkins",
       "action": "CREATE",
       "module": "RECRUITERS",
-      "recordId": "user-recruiter-44fb0a98",
+      "recordId": "user-recruiter-d94d0fb0",
       "recordName": "Elena Rostova",
       "oldValues": null,
       "newValues": {
-        "id": "user-recruiter-44fb0a98",
+        "id": "user-recruiter-d94d0fb0",
         "name": "Elena Rostova",
         "email": "elena.rostova@techcorp.com",
         "companyRole": "recruiter",
         "designation": "Senior Cloud Talent Partner",
         "status": "active"
       },
-      "createdAt": "2026-11-20T05:01:53.944Z"
+      "createdAt": "2026-11-28T08:19:58.826Z"
     },
     {
-      "id": "act-a0284cda",
-      "companyId": "comp-a122ddb0",
+      "id": "act-000dbe21",
+      "companyId": "comp-1abb9fd3",
       "actorUserId": "user-admin-1",
       "actorName": "Eleanor Vance",
       "action": "UPDATE",
       "module": "COMPANY",
-      "recordId": "comp-a122ddb0",
+      "recordId": "comp-1abb9fd3",
       "recordName": "Apex Quantum Cloud",
       "oldValues": {
         "description": "Next generation quantum computing algorithms and cloud infrastructure.",
@@ -1281,26 +1527,140 @@
         "location": "San Jose, CA & Remote",
         "size": "200-500 employees"
       },
-      "createdAt": "2026-11-20T05:01:53.879Z"
+      "createdAt": "2026-11-28T08:19:58.735Z"
     },
     {
-      "id": "act-29693d36",
-      "companyId": "comp-a122ddb0",
+      "id": "act-05c05d55",
+      "companyId": "comp-1abb9fd3",
       "actorUserId": "user-admin-1",
       "actorName": "Eleanor Vance",
       "action": "CREATE",
       "module": "COMPANY",
-      "recordId": "comp-a122ddb0",
+      "recordId": "comp-1abb9fd3",
       "recordName": "Apex Quantum Cloud",
       "oldValues": null,
       "newValues": {
-        "id": "comp-a122ddb0",
+        "id": "comp-1abb9fd3",
         "name": "Apex Quantum Cloud",
         "industry": "Quantum Computing",
         "location": "San Jose, CA",
         "email": "hiring@apexquantum.example.com"
       },
-      "createdAt": "2026-11-20T05:01:53.875Z"
+      "createdAt": "2026-11-28T08:19:58.723Z"
+    }
+  ],
+  "emailOtpVerifications": [
+    {
+      "id": "otp-f1399fac",
+      "userId": "user-0411e2c3",
+      "email": "cand.verify.1795854029553@test.com",
+      "purpose": "REGISTER_VERIFY",
+      "otpHash": "58c4b92b92aa848415480fb4916e56d50df5f7fab9227d2044f181d458534118",
+      "tokenHash": "1adb919ff372cf1fccae15ab31392f437bb90b2a49ffe3756d5496e57b90752b",
+      "attempts": 0,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:30:29.684Z",
+      "verifiedAt": null,
+      "usedAt": "2026-11-28T08:20:29.822Z",
+      "createdAt": "2026-11-28T08:20:29.684Z"
+    },
+    {
+      "id": "otp-2f433ebb",
+      "userId": "user-0411e2c3",
+      "email": "cand.verify.1795854029553@test.com",
+      "purpose": "REGISTER_VERIFY",
+      "otpHash": "c57b5286590a621abe614c98c713ca9effb53fa64cbbe6bba54463a6d0ed83df",
+      "tokenHash": "238b1d717b6d4c9fc210b144b5ad0d12b371d133147c09356d63281e383687ec",
+      "attempts": 1,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:30:29.828Z",
+      "verifiedAt": null,
+      "usedAt": "2026-11-28T08:20:29.846Z",
+      "createdAt": "2026-11-28T08:20:29.829Z"
+    },
+    {
+      "id": "otp-673b27ac",
+      "userId": "user-0411e2c3",
+      "email": "cand.verify.1795854029553@test.com",
+      "purpose": "REGISTER_VERIFY",
+      "otpHash": "379e534b2b211c95308623748245e817340a0c970c13e93ed304a897f23743ec",
+      "tokenHash": "95396b8aed953e5266029a38097ceb171b0c0c275850c93fd0a122aada551b5a",
+      "attempts": 0,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:30:29.850Z",
+      "verifiedAt": "2026-11-28T08:20:29.854Z",
+      "usedAt": "2026-11-28T08:20:29.857Z",
+      "createdAt": "2026-11-28T08:20:29.850Z"
+    },
+    {
+      "id": "otp-a1af0b81",
+      "userId": "user-0411e2c3",
+      "email": "cand.verify.1795854029553@test.com",
+      "purpose": "CHANGE_PASSWORD",
+      "otpHash": "35888b99558da6904eaccb051e60507c4e6e1d7355c11b8bf1bf265eae7996b1",
+      "tokenHash": null,
+      "attempts": 0,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:30:30.289Z",
+      "verifiedAt": "2026-11-28T08:20:30.293Z",
+      "usedAt": "2026-11-28T08:20:30.413Z",
+      "createdAt": "2026-11-28T08:20:30.289Z"
+    },
+    {
+      "id": "otp-f1b74659",
+      "userId": "user-0411e2c3",
+      "email": "cand.verify.1795854029553@test.com",
+      "purpose": "FORGOT_PASSWORD",
+      "otpHash": "a4435138695b84e88896616d60e1183f8a69ff3d3f2df3c6fc841b9cc5cc331e",
+      "tokenHash": null,
+      "attempts": 0,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:35:30.567Z",
+      "verifiedAt": "2026-11-28T08:20:30.583Z",
+      "usedAt": "2026-11-28T08:20:30.597Z",
+      "createdAt": "2026-11-28T08:20:30.567Z"
+    },
+    {
+      "id": "otp-b1480a57",
+      "userId": "user-recruiter-8f6c67a2",
+      "email": "junior.hr.1795854029553@techcorp.com",
+      "purpose": "JUNIOR_HR_VERIFY",
+      "otpHash": "d1cbc634e3a70113a9bb4fc194f55f28397937b3aa481374547ae75a40381edb",
+      "tokenHash": "77ed7f8e1366fefaa30a98233cfe73209ccc9166d8bfe26b83a47b490617aec6",
+      "attempts": 0,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:30:31.394Z",
+      "verifiedAt": "2026-11-28T08:20:31.399Z",
+      "usedAt": "2026-11-28T08:20:31.402Z",
+      "createdAt": "2026-11-28T08:20:31.394Z"
+    },
+    {
+      "id": "otp-81bfcea0",
+      "userId": "user-recruiter-8f6c67a2",
+      "email": "junior.hr.1795854029553@techcorp.com",
+      "purpose": "CHANGE_PASSWORD",
+      "otpHash": "e0391c898c5f3c241308f0e7f06c50cd799f3bdb6ddc8e7a45a082b8d73d9346",
+      "tokenHash": null,
+      "attempts": 0,
+      "maxAttempts": 5,
+      "expiresAt": "2026-11-28T08:30:31.581Z",
+      "verifiedAt": "2026-11-28T08:20:31.672Z",
+      "usedAt": "2026-11-28T08:20:31.676Z",
+      "createdAt": "2026-11-28T08:20:31.581Z"
+    }
+  ],
+  "jobAlertNotifications": [
+    {
+      "id": "jan-53bc8c48",
+      "jobId": "job-13fd0af1",
+      "candidateId": "user-0411e2c3",
+      "alertId": "alert-95bb9438",
+      "recipientEmail": "cand.verify.1795854029553@test.com",
+      "status": "sent",
+      "attempts": 1,
+      "lastError": null,
+      "sentAt": "2026-11-28T08:20:31.834Z",
+      "createdAt": "2026-11-28T08:20:31.818Z"
     }
   ]
 }

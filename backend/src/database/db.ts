@@ -19,6 +19,9 @@ import {
   ActivityLogFilter,
   ExtractionStatus,
   ExtractedCandidateProfile,
+  OtpPurpose,
+  EmailOtpVerification,
+  JobAlertNotification,
 } from '../types';
 import {
   initialUsers,
@@ -47,6 +50,8 @@ interface DatabaseSchema {
   revokedTokens: RevokedToken[];
   resumeDocuments: ResumeDocument[];
   activityLogs: ActivityLog[];
+  emailOtpVerifications?: EmailOtpVerification[];
+  jobAlertNotifications?: JobAlertNotification[];
 }
 
 class DatabaseManager {
@@ -1262,6 +1267,118 @@ class DatabaseManager {
       }
     });
     if (changed) this.persistJson();
+  }
+
+  // ==========================================
+  // EMAIL OTP VERIFICATIONS
+  // ==========================================
+  async createOtpVerification(record: EmailOtpVerification): Promise<EmailOtpVerification> {
+    if (this.isMysql) return mysqlRepository.createOtpVerification(record);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    this.data.emailOtpVerifications.push(record);
+    this.persistJson();
+    return record;
+  }
+
+  async getLatestOtpForUser(userId: string, purpose: OtpPurpose): Promise<EmailOtpVerification | undefined> {
+    if (this.isMysql) return mysqlRepository.getLatestOtpForUser(userId, purpose);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    return this.data.emailOtpVerifications
+      .filter((o) => o.userId === userId && o.purpose === purpose && !o.usedAt)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+  }
+
+  async getOtpByTokenHash(tokenHash: string, purpose?: OtpPurpose): Promise<EmailOtpVerification | undefined> {
+    if (this.isMysql) return mysqlRepository.getOtpByTokenHash(tokenHash, purpose);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    return this.data.emailOtpVerifications
+      .filter((o) => o.tokenHash === tokenHash && (!purpose || o.purpose === purpose))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+  }
+
+  async incrementOtpAttempts(id: string): Promise<void> {
+    if (this.isMysql) return mysqlRepository.incrementOtpAttempts(id);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    const target = this.data.emailOtpVerifications.find((o) => o.id === id);
+    if (target) {
+      target.attempts = (target.attempts || 0) + 1;
+      this.persistJson();
+    }
+  }
+
+  async markOtpVerified(id: string): Promise<void> {
+    if (this.isMysql) return mysqlRepository.markOtpVerified(id);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    const target = this.data.emailOtpVerifications.find((o) => o.id === id);
+    if (target) {
+      target.verifiedAt = new Date().toISOString();
+      this.persistJson();
+    }
+  }
+
+  async markOtpUsed(id: string): Promise<void> {
+    if (this.isMysql) return mysqlRepository.markOtpUsed(id);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    const target = this.data.emailOtpVerifications.find((o) => o.id === id);
+    if (target) {
+      target.usedAt = new Date().toISOString();
+      this.persistJson();
+    }
+  }
+
+  async invalidateUserOtps(userId: string, purpose: OtpPurpose): Promise<void> {
+    if (this.isMysql) return mysqlRepository.invalidateUserOtps(userId, purpose);
+    this.data.emailOtpVerifications = this.data.emailOtpVerifications || [];
+    let changed = false;
+    this.data.emailOtpVerifications.forEach((o) => {
+      if (o.userId === userId && o.purpose === purpose && !o.usedAt) {
+        o.usedAt = new Date().toISOString();
+        changed = true;
+      }
+    });
+    if (changed) this.persistJson();
+  }
+
+  // ==========================================
+  // JOB ALERT NOTIFICATIONS (OUTBOX)
+  // ==========================================
+  async getJobAlertNotificationByJobAndCandidate(jobId: string, candidateId: string): Promise<JobAlertNotification | undefined> {
+    if (this.isMysql) return mysqlRepository.getJobAlertNotificationByJobAndCandidate(jobId, candidateId);
+    this.data.jobAlertNotifications = this.data.jobAlertNotifications || [];
+    return this.data.jobAlertNotifications.find((n) => n.jobId === jobId && n.candidateId === candidateId);
+  }
+
+  async createJobAlertNotification(notification: JobAlertNotification): Promise<JobAlertNotification> {
+    if (this.isMysql) return mysqlRepository.createJobAlertNotification(notification);
+    this.data.jobAlertNotifications = this.data.jobAlertNotifications || [];
+    const exists = this.data.jobAlertNotifications.some(
+      (n) => n.jobId === notification.jobId && n.candidateId === notification.candidateId
+    );
+    if (!exists) {
+      this.data.jobAlertNotifications.push(notification);
+      this.persistJson();
+    }
+    return notification;
+  }
+
+  async updateJobAlertNotificationStatus(
+    id: string,
+    status: 'pending' | 'sent' | 'failed',
+    attempts: number,
+    lastError?: string | null
+  ): Promise<void> {
+    if (this.isMysql) return mysqlRepository.updateJobAlertNotificationStatus(id, status, attempts, lastError);
+    this.data.jobAlertNotifications = this.data.jobAlertNotifications || [];
+    const target = this.data.jobAlertNotifications.find((n) => n.id === id);
+    if (target) {
+      target.status = status;
+      target.attempts = attempts;
+      target.lastError = lastError || null;
+      if (status === 'sent') {
+        target.sentAt = new Date().toISOString();
+      }
+      this.persistJson();
+    }
   }
 
   // ==========================================

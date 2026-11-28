@@ -21,7 +21,10 @@ export const ResetPassword: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   const token = searchParams.get('token') || '';
+  const emailParam = searchParams.get('email') || '';
 
+  const [email, setEmail] = useState(emailParam);
+  const [otp, setOtp] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -55,8 +58,8 @@ export const ResetPassword: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) {
-      setServerError('Missing or invalid reset token in URL. Please request a new password reset link.');
+    if (!token && (!email.trim() || !otp.trim())) {
+      setServerError('Please provide your reset link token or your email and 6-digit verification code.');
       return;
     }
     if (!validate()) return;
@@ -65,7 +68,7 @@ export const ResetPassword: React.FC = () => {
     setLoading(true);
     try {
       await resetPassword({
-        token,
+        ...(token ? { token } : { email: email.trim().toLowerCase(), otp: otp.trim() }),
         newPassword: password,
         confirmPassword,
       });

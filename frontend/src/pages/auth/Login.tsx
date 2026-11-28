@@ -57,7 +57,12 @@ export const Login: React.FC = () => {
       else if (loggedUser.role === 'recruiter') navigate('/recruiter/dashboard');
       else navigate('/candidate/dashboard');
     } catch (err: any) {
-      setServerError(err.message || 'Authentication failed. Please verify your email and password.');
+      const msg = err.message || 'Authentication failed. Please verify your email and password.';
+      if (msg.toLowerCase().includes('verify your email')) {
+        navigate(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+        return;
+      }
+      setServerError(msg);
     } finally {
       setLoading(false);
     }

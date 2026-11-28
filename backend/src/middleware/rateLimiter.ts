@@ -100,3 +100,9 @@ export const passwordResetRateLimiter = createRateLimiter({
   message: 'Too many password reset requests. Please try again in 15 minutes.',
 });
 
+export const otpRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 10,
+  message: 'Too many verification attempts or requests. Please try again in 15 minutes.',
+});
+

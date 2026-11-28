@@ -18,6 +18,9 @@ import {
   CompanyRole,
   ExtractionStatus,
   ExtractedCandidateProfile,
+  OtpPurpose,
+  EmailOtpVerification,
+  JobAlertNotification,
 } from '../types';
 
 export class MySqlRepository {
@@ -42,7 +45,8 @@ export class MySqlRepository {
     return `
       SELECT
         u.id, u.email, u.password_hash, u.name, u.role, u.status, u.avatar_url,
-        u.parsed_resume_data_json, u.token_version, u.last_login_at, u.password_changed_at,
+        u.parsed_resume_data_json, u.token_version, u.email_verified, u.email_verified_at, u.must_change_password,
+        u.last_login_at, u.password_changed_at,
         u.created_at, u.updated_at,
         c.title as candidate_title, c.location as candidate_location, c.phone as candidate_phone,
         c.bio as candidate_bio, c.date_of_birth, c.gender, c.resume_url, c.resume_original_name, c.skills_json,
@@ -81,9 +85,10 @@ export class MySqlRepository {
       await conn.query(
         `INSERT INTO users (
           id, email, password_hash, name, role, status, avatar_url,
-          parsed_resume_data_json, token_version, last_login_at, password_changed_at,
+          parsed_resume_data_json, token_version, email_verified, email_verified_at, must_change_password,
+          last_login_at, password_changed_at,
           created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
         [
           user.id,
           user.email.trim().toLowerCase(),
@@ -94,6 +99,9 @@ export class MySqlRepository {
           user.avatarUrl || null,
           user.parsedResumeData ? JSON.stringify(user.parsedResumeData) : null,
           user.tokenVersion || 1,
+          user.emailVerified !== undefined ? (user.emailVerified ? 1 : 0) : 1,
+          user.emailVerifiedAt ? new Date(user.emailVerifiedAt) : null,
+          user.mustChangePassword ? 1 : 0,
           user.lastLoginAt ? new Date(user.lastLoginAt) : null,
           user.passwordChangedAt ? new Date(user.passwordChangedAt) : null,
         ]
@@ -173,6 +181,9 @@ export class MySqlRepository {
       if (updates.avatarUrl !== undefined) { userFields.push('avatar_url = ?'); userValues.push(updates.avatarUrl); }
       if (updates.parsedResumeData !== undefined) { userFields.push('parsed_resume_data_json = ?'); userValues.push(JSON.stringify(updates.parsedResumeData)); }
       if (updates.tokenVersion !== undefined) { userFields.push('token_version = ?'); userValues.push(updates.tokenVersion); }
+      if (updates.emailVerified !== undefined) { userFields.push('email_verified = ?'); userValues.push(updates.emailVerified ? 1 : 0); }
+      if (updates.emailVerifiedAt !== undefined) { userFields.push('email_verified_at = ?'); userValues.push(updates.emailVerifiedAt ? new Date(updates.emailVerifiedAt) : null); }
+      if (updates.mustChangePassword !== undefined) { userFields.push('must_change_password = ?'); userValues.push(updates.mustChangePassword ? 1 : 0); }
       if (updates.lastLoginAt !== undefined) { userFields.push('last_login_at = ?'); userValues.push(updates.lastLoginAt ? new Date(updates.lastLoginAt) : null); }
       if (updates.passwordChangedAt !== undefined) { userFields.push('password_changed_at = ?'); userValues.push(updates.passwordChangedAt ? new Date(updates.passwordChangedAt) : null); }
 
@@ -1520,7 +1531,7 @@ export class MySqlRepository {
           reviewed_at = CURRENT_TIMESTAMP
          WHERE id = ?`,
         [payload.status, payload.adminAction, payload.adminReason,
-         payload.reviewedByUserId, payload.reviewedByName, id]
+        payload.reviewedByUserId, payload.reviewedByName, id]
       );
 
       // Modify the referenced job based on the admin action
@@ -1692,6 +1703,138 @@ export class MySqlRepository {
     await this.pool.query(
       'UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE user_id = ? AND used_at IS NULL',
       [userId]
+    );
+  }
+
+  // --- Email OTP Verifications ---
+  private mapOtpRow(r: any): EmailOtpVerification {
+    return {
+      id: r.id,
+      userId: r.user_id,
+      email: r.email,
+      purpose: r.purpose as OtpPurpose,
+      otpHash: r.otp_hash,
+      tokenHash: r.token_hash || null,
+      attempts: Number(r.attempts || 0),
+      maxAttempts: Number(r.max_attempts || 5),
+      expiresAt: new Date(r.expires_at).toISOString(),
+      verifiedAt: r.verified_at ? new Date(r.verified_at).toISOString() : null,
+      usedAt: r.used_at ? new Date(r.used_at).toISOString() : null,
+      createdAt: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
+    };
+  }
+
+  async createOtpVerification(record: EmailOtpVerification): Promise<EmailOtpVerification> {
+    await this.pool.query(
+      `INSERT INTO email_otp_verifications (
+        id, user_id, email, purpose, otp_hash, token_hash, attempts, max_attempts, expires_at, verified_at, used_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        record.id,
+        record.userId,
+        record.email.trim().toLowerCase(),
+        record.purpose,
+        record.otpHash,
+        record.tokenHash || null,
+        record.attempts || 0,
+        record.maxAttempts || 5,
+        new Date(record.expiresAt),
+        record.verifiedAt ? new Date(record.verifiedAt) : null,
+        record.usedAt ? new Date(record.usedAt) : null,
+      ]
+    );
+    return record;
+  }
+
+  async getLatestOtpForUser(userId: string, purpose: OtpPurpose): Promise<EmailOtpVerification | undefined> {
+    const [rows] = await this.pool.query<any[]>(
+      'SELECT * FROM email_otp_verifications WHERE user_id = ? AND purpose = ? AND used_at IS NULL ORDER BY created_at DESC LIMIT 1',
+      [userId, purpose]
+    );
+    return rows.length > 0 ? this.mapOtpRow(rows[0]) : undefined;
+  }
+
+  async getOtpByTokenHash(tokenHash: string, purpose?: OtpPurpose): Promise<EmailOtpVerification | undefined> {
+    const sql = purpose
+      ? 'SELECT * FROM email_otp_verifications WHERE token_hash = ? AND purpose = ? ORDER BY created_at DESC LIMIT 1'
+      : 'SELECT * FROM email_otp_verifications WHERE token_hash = ? ORDER BY created_at DESC LIMIT 1';
+    const params = purpose ? [tokenHash, purpose] : [tokenHash];
+    const [rows] = await this.pool.query<any[]>(sql, params);
+    return rows.length > 0 ? this.mapOtpRow(rows[0]) : undefined;
+  }
+
+  async incrementOtpAttempts(id: string): Promise<void> {
+    await this.pool.query('UPDATE email_otp_verifications SET attempts = attempts + 1 WHERE id = ?', [id]);
+  }
+
+  async markOtpVerified(id: string): Promise<void> {
+    await this.pool.query('UPDATE email_otp_verifications SET verified_at = CURRENT_TIMESTAMP WHERE id = ?', [id]);
+  }
+
+  async markOtpUsed(id: string): Promise<void> {
+    await this.pool.query('UPDATE email_otp_verifications SET used_at = CURRENT_TIMESTAMP WHERE id = ?', [id]);
+  }
+
+  async invalidateUserOtps(userId: string, purpose: OtpPurpose): Promise<void> {
+    await this.pool.query(
+      'UPDATE email_otp_verifications SET used_at = CURRENT_TIMESTAMP WHERE user_id = ? AND purpose = ? AND used_at IS NULL',
+      [userId, purpose]
+    );
+  }
+
+  // --- Job Alert Notification Outbox ---
+  async getJobAlertNotificationByJobAndCandidate(jobId: string, candidateId: string): Promise<JobAlertNotification | undefined> {
+    const [rows] = await this.pool.query<any[]>(
+      'SELECT * FROM job_alert_notifications WHERE job_id = ? AND candidate_id = ? LIMIT 1',
+      [jobId, candidateId]
+    );
+    if (!rows || rows.length === 0) return undefined;
+    const r = rows[0];
+    return {
+      id: r.id,
+      jobId: r.job_id,
+      candidateId: r.candidate_id,
+      alertId: r.alert_id || null,
+      recipientEmail: r.recipient_email,
+      status: r.status,
+      attempts: Number(r.attempts || 0),
+      lastError: r.last_error || null,
+      sentAt: r.sent_at ? new Date(r.sent_at).toISOString() : null,
+      createdAt: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
+    };
+  }
+
+  async createJobAlertNotification(notification: JobAlertNotification): Promise<JobAlertNotification> {
+    await this.pool.query(
+      `INSERT IGNORE INTO job_alert_notifications (
+        id, job_id, candidate_id, alert_id, recipient_email, status, attempts, last_error, sent_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        notification.id,
+        notification.jobId,
+        notification.candidateId,
+        notification.alertId || null,
+        notification.recipientEmail,
+        notification.status,
+        notification.attempts || 0,
+        notification.lastError || null,
+        notification.sentAt ? new Date(notification.sentAt) : null,
+      ]
+    );
+    return notification;
+  }
+
+  async updateJobAlertNotificationStatus(
+    id: string,
+    status: 'pending' | 'sent' | 'failed',
+    attempts: number,
+    lastError?: string | null
+  ): Promise<void> {
+    await this.pool.query(
+      `UPDATE job_alert_notifications
+       SET status = ?, attempts = ?, last_error = ?, sent_at = CASE WHEN ? = 'sent' THEN CURRENT_TIMESTAMP ELSE sent_at END
+       WHERE id = ?`,
+      [status, attempts, lastError || null, status, id]
     );
   }
 
@@ -1995,6 +2138,9 @@ export class MySqlRepository {
       education: isCandidate ? this.parseJson(row.education_json, []) : undefined,
       parsedResumeData: this.parseJson(row.parsed_resume_data_json, undefined),
       tokenVersion: row.token_version !== undefined && row.token_version !== null ? Number(row.token_version) : 1,
+      emailVerified: row.email_verified !== undefined && row.email_verified !== null ? Boolean(row.email_verified) : true,
+      emailVerifiedAt: row.email_verified_at ? new Date(row.email_verified_at).toISOString() : undefined,
+      mustChangePassword: row.must_change_password !== undefined && row.must_change_password !== null ? Boolean(row.must_change_password) : false,
       lastLoginAt: row.last_login_at ? new Date(row.last_login_at).toISOString() : undefined,
       passwordChangedAt: row.password_changed_at ? new Date(row.password_changed_at).toISOString() : undefined,
       createdAt: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),

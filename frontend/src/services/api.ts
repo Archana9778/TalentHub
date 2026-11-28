@@ -42,7 +42,7 @@ export const clearToken = (): void => {
   inMemoryToken = null;
   try {
     localStorage.removeItem('talenthub_token');
-  } catch {}
+  } catch { }
 };
 
 // Create Centralized Axios Instance with cookie credential transport
@@ -106,9 +106,25 @@ export const api = {
     title?: string;
     location?: string;
   }) => {
-    const res = await apiClient.post<{ token: string; user: User; message: string }>(
-      '/auth/register',
-      payload
+    const res = await apiClient.post<{
+      token?: string;
+      requiresVerification?: boolean;
+      email?: string;
+      user: User;
+      message: string;
+    }>('/auth/register', payload);
+    return res.data;
+  },
+
+  verifyEmail: async (payload: { email?: string; otp?: string; token?: string }) => {
+    const res = await apiClient.post<{ message: string }>('/auth/verify-email', payload);
+    return res.data;
+  },
+
+  resendVerification: async (email: string) => {
+    const res = await apiClient.post<{ message: string; retryAfterSeconds?: number }>(
+      '/auth/resend-verification',
+      { email }
     );
     return res.data;
   },
@@ -123,8 +139,18 @@ export const api = {
     return res.data;
   },
 
+  verifyResetOtp: async (email: string, otp: string) => {
+    const res = await apiClient.post<{ message: string; verified: boolean }>('/auth/verify-reset-otp', {
+      email,
+      otp,
+    });
+    return res.data;
+  },
+
   resetPassword: async (payload: {
-    token: string;
+    token?: string;
+    email?: string;
+    otp?: string;
     newPassword: string;
     confirmPassword?: string;
   }) => {
@@ -132,12 +158,30 @@ export const api = {
     return res.data;
   },
 
+  requestChangePasswordOtp: async (currentPassword: string) => {
+    const res = await apiClient.post<{ message: string }>('/auth/change-password/request-otp', {
+      currentPassword,
+    });
+    return res.data;
+  },
+
+  verifyChangePasswordOtp: async (otp: string) => {
+    const res = await apiClient.post<{ message: string; verified: boolean }>('/auth/change-password/verify-otp', {
+      otp,
+    });
+    return res.data;
+  },
+
   changePassword: async (payload: {
     currentPassword: string;
     newPassword: string;
     confirmPassword?: string;
+    otp?: string;
   }) => {
-    const res = await apiClient.post<{ message: string }>('/auth/change-password', payload);
+    const res = await apiClient.post<{ message: string; token?: string; mustChangePassword?: boolean }>(
+      '/auth/change-password',
+      payload
+    );
     return res.data;
   },
 
@@ -303,9 +347,9 @@ export const api = {
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: onProgress
         ? (evt: any) => {
-            const pct = evt.total ? Math.round((evt.loaded * 100) / evt.total) : 0;
-            onProgress(pct);
-          }
+          const pct = evt.total ? Math.round((evt.loaded * 100) / evt.total) : 0;
+          onProgress(pct);
+        }
         : undefined,
     });
     return res.data;

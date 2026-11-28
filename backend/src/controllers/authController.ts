@@ -10,6 +10,13 @@ import { User, UserRole, Company, PasswordResetToken, RevokedToken } from '../ty
 import { validatePasswordPolicy } from '../utils/passwordPolicy';
 import { emailService } from '../services/emailService';
 import { AzureDocumentIntelligenceService } from '../services/aiResumeParser';
+import {
+  issueOtpForUser,
+  verifyOtpForUser,
+  checkResendCooldown,
+  hashOtpSecret,
+  OTP_EXPIRY_MINUTES,
+} from '../services/otpService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -215,6 +222,8 @@ export const register = async (req: AuthRequest, res: Response): Promise<void> =
         role: 'candidate',
         status: 'active',
         tokenVersion: 1,
+        emailVerified: false,
+        mustChangePassword: false,
         lastLoginAt: new Date().toISOString(),
         title: title?.trim() || 'Software Engineer',
         location: location?.trim() || 'Remote, US',
@@ -227,6 +236,31 @@ export const register = async (req: AuthRequest, res: Response): Promise<void> =
 
       await db.createUser(newUser);
       userToReturn = newUser;
+
+      // Issue 10-minute OTP & verification link; do NOT issue an authenticated session yet
+      const { otp, token: verifyToken } = await issueOtpForUser({
+        userId: newUser.id,
+        email: newUser.email,
+        purpose: 'REGISTER_VERIFY',
+        expiresMinutes: OTP_EXPIRY_MINUTES,
+        includeLinkToken: true,
+      });
+      const verifyUrl = `${config.frontendUrl}/verify-email?token=${verifyToken}&email=${encodeURIComponent(newUser.email)}`;
+      await emailService.sendRegistrationVerificationEmail(
+        newUser.email,
+        newUser.name,
+        otp,
+        verifyUrl,
+        OTP_EXPIRY_MINUTES
+      );
+
+      res.status(201).json({
+        message: 'Account created. Please verify your email address using the code sent to your inbox.',
+        requiresVerification: true,
+        email: newUser.email,
+        user: sanitizeUser(userToReturn),
+      });
+      return;
     }
 
     const jti = uuidv4();
@@ -293,6 +327,35 @@ export const login = async (req: AuthRequest, res: Response): Promise<void> => {
       return;
     }
 
+    if (user.emailVerified === false) {
+      const purpose = user.companyRole === 'junior_hr' ? 'JUNIOR_HR_VERIFY' : 'REGISTER_VERIFY';
+      const cooldown = await checkResendCooldown(user.id, purpose);
+      if (cooldown === 0) {
+        const { otp, token: verifyToken } = await issueOtpForUser({
+          userId: user.id,
+          email: user.email,
+          purpose,
+          expiresMinutes: OTP_EXPIRY_MINUTES,
+          includeLinkToken: true,
+        });
+        const verifyUrl = `${config.frontendUrl}/verify-email?token=${verifyToken}&email=${encodeURIComponent(user.email)}`;
+        await emailService.sendRegistrationVerificationEmail(
+          user.email,
+          user.name,
+          otp,
+          verifyUrl,
+          OTP_EXPIRY_MINUTES
+        );
+      }
+      res.status(403).json({
+        code: 'EMAIL_NOT_VERIFIED',
+        requiresVerification: true,
+        email: user.email,
+        message: 'Please verify your email address before signing in. A verification code has been sent to your email.',
+      });
+      return;
+    }
+
     const tokenVersion = user.tokenVersion || 1;
     await db.updateUser(user.id, {
       lastLoginAt: new Date().toISOString(),
@@ -354,6 +417,132 @@ export const logout = async (req: AuthRequest, res: Response): Promise<void> => 
 };
 
 // ==========================================
+// EMAIL VERIFICATION (OTP OR LINK TOKEN)
+// ==========================================
+export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { email, otp, token } = req.body;
+
+    if (token && typeof token === 'string') {
+      const tokenHash = hashOtpSecret(token);
+      const record = await db.getOtpByTokenHash(tokenHash);
+      if (
+        !record ||
+        (record.purpose !== 'REGISTER_VERIFY' && record.purpose !== 'JUNIOR_HR_VERIFY') ||
+        record.usedAt
+      ) {
+        res.status(400).json({ message: 'Invalid or already used verification link.' });
+        return;
+      }
+      if (new Date(record.expiresAt).getTime() <= Date.now()) {
+        await db.markOtpUsed(record.id);
+        res.status(400).json({ message: 'Verification link has expired. Please request a new one.' });
+        return;
+      }
+
+      await db.markOtpVerified(record.id);
+      await db.markOtpUsed(record.id);
+      await db.updateUser(record.userId, {
+        emailVerified: true,
+        emailVerifiedAt: new Date().toISOString(),
+      });
+
+      res.json({ message: 'Email verified successfully. You may now sign in.' });
+      return;
+    }
+
+    if (!email || typeof email !== 'string' || !otp || typeof otp !== 'string') {
+      res.status(400).json({ message: 'Email and 6-digit verification code are required.' });
+      return;
+    }
+
+    const user = await db.getUserByEmail(email.trim().toLowerCase());
+    if (!user) {
+      res.status(400).json({ message: 'Invalid or expired verification code.' });
+      return;
+    }
+
+    if (user.emailVerified !== false) {
+      res.json({ message: 'Email is already verified. You may sign in.' });
+      return;
+    }
+
+    const purpose = user.companyRole === 'junior_hr' ? 'JUNIOR_HR_VERIFY' : 'REGISTER_VERIFY';
+    const result = await verifyOtpForUser({
+      userId: user.id,
+      purpose,
+      otp: otp.trim(),
+      markUsedImmediately: true,
+    });
+
+    if (!result.valid) {
+      res.status(result.status || 400).json({ message: result.error });
+      return;
+    }
+
+    await db.updateUser(user.id, {
+      emailVerified: true,
+      emailVerifiedAt: new Date().toISOString(),
+    });
+
+    res.json({ message: 'Email verified successfully. You may now sign in.' });
+  } catch (error: any) {
+    res.status(500).json({ message: 'Server error during email verification.', error: error.message });
+  }
+};
+
+export const resendVerification = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { email } = req.body;
+    if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim().toLowerCase())) {
+      res.status(400).json({ message: 'Please provide a valid email address.' });
+      return;
+    }
+
+    const genericSuccess = {
+      message: 'If an unverified account exists for this email, a new verification code has been sent.',
+    };
+
+    const user = await db.getUserByEmail(email.trim().toLowerCase());
+    if (!user || user.status === 'suspended' || user.emailVerified !== false) {
+      res.json(genericSuccess);
+      return;
+    }
+
+    const purpose = user.companyRole === 'junior_hr' ? 'JUNIOR_HR_VERIFY' : 'REGISTER_VERIFY';
+    const cooldown = await checkResendCooldown(user.id, purpose);
+    if (cooldown > 0) {
+      res.status(429).json({
+        message: `Please wait ${cooldown} seconds before requesting another verification code.`,
+        retryAfterSeconds: cooldown,
+      });
+      return;
+    }
+
+    const { otp, token: verifyToken } = await issueOtpForUser({
+      userId: user.id,
+      email: user.email,
+      purpose,
+      expiresMinutes: OTP_EXPIRY_MINUTES,
+      includeLinkToken: true,
+    });
+
+    const verifyUrl = `${config.frontendUrl}/verify-email?token=${verifyToken}&email=${encodeURIComponent(user.email)}`;
+    await emailService.sendRegistrationVerificationEmail(
+      user.email,
+      user.name,
+      otp,
+      verifyUrl,
+      OTP_EXPIRY_MINUTES
+    );
+
+    res.json(genericSuccess);
+  } catch (error: any) {
+    res.status(500).json({ message: 'Server error while resending verification code.', error: error.message });
+  }
+};
+
+// ==========================================
 // PASSWORD RESET: REQUEST (FORGOT PASSWORD)
 // ==========================================
 export const forgotPassword = async (req: AuthRequest, res: Response): Promise<void> => {
@@ -399,10 +588,19 @@ export const forgotPassword = async (req: AuthRequest, res: Response): Promise<v
 
     await db.createPasswordResetToken(resetTokenRecord);
 
+    // Issue both link token (legacy) and 6-digit OTP
+    const { otp } = await issueOtpForUser({
+      userId: user.id,
+      email: user.email,
+      purpose: 'FORGOT_PASSWORD',
+      expiresMinutes,
+      includeLinkToken: false,
+    });
+
     const resetUrl = `${config.frontendUrl}/reset-password?token=${rawResetToken}`;
 
     // Send actual reset email using configured SMTP provider
-    await emailService.sendPasswordResetEmail(user.email, user.name, resetUrl, expiresMinutes);
+    await emailService.sendPasswordResetOtpEmail(user.email, user.name, otp, resetUrl, expiresMinutes);
 
     res.json(successResponse);
   } catch (error: any) {
@@ -411,16 +609,46 @@ export const forgotPassword = async (req: AuthRequest, res: Response): Promise<v
 };
 
 // ==========================================
+// PASSWORD RESET: VERIFY OTP
+// ==========================================
+export const verifyResetOtp = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || typeof email !== 'string' || !otp || typeof otp !== 'string') {
+      res.status(400).json({ message: 'Email and 6-digit verification code are required.' });
+      return;
+    }
+
+    const user = await db.getUserByEmail(email.trim().toLowerCase());
+    if (!user || user.status === 'suspended') {
+      res.status(400).json({ message: 'Invalid or expired verification code.' });
+      return;
+    }
+
+    const result = await verifyOtpForUser({
+      userId: user.id,
+      purpose: 'FORGOT_PASSWORD',
+      otp: otp.trim(),
+      markUsedImmediately: false,
+    });
+
+    if (!result.valid) {
+      res.status(result.status || 400).json({ message: result.error });
+      return;
+    }
+
+    res.json({ message: 'Verification code confirmed. You may now set a new password.', verified: true });
+  } catch (error: any) {
+    res.status(500).json({ message: 'Server error verifying reset code.', error: error.message });
+  }
+};
+
+// ==========================================
 // PASSWORD RESET: CONFIRM & CHANGE
 // ==========================================
 export const resetPassword = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { token, newPassword, confirmPassword } = req.body;
-
-    if (!token || typeof token !== 'string') {
-      res.status(400).json({ message: 'Password reset token is required.' });
-      return;
-    }
+    const { token, email, otp, newPassword, confirmPassword } = req.body;
 
     if (!newPassword || typeof newPassword !== 'string') {
       res.status(400).json({ message: 'New password is required.' });
@@ -442,29 +670,68 @@ export const resetPassword = async (req: AuthRequest, res: Response): Promise<vo
       return;
     }
 
-    // Hash incoming token to match database record
-    const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
-    const resetRecord = await db.getPasswordResetTokenByHash(tokenHash);
+    let user: User | undefined;
 
-    if (!resetRecord) {
-      res.status(400).json({ message: 'Invalid or expired password reset token.' });
-      return;
-    }
+    if (email && otp && typeof email === 'string' && typeof otp === 'string') {
+      const targetUser = await db.getUserByEmail(email.trim().toLowerCase());
+      if (!targetUser) {
+        res.status(400).json({ message: 'Invalid or expired password reset code.' });
+        return;
+      }
 
-    if (resetRecord.usedAt) {
-      res.status(400).json({ message: 'This password reset token has already been used.' });
-      return;
-    }
+      const latestOtp = await db.getLatestOtpForUser(targetUser.id, 'FORGOT_PASSWORD');
+      if (latestOtp && latestOtp.verifiedAt && !latestOtp.usedAt && new Date(latestOtp.expiresAt).getTime() > Date.now()) {
+        const incomingHash = hashOtpSecret(otp.trim());
+        if (incomingHash !== latestOtp.otpHash) {
+          res.status(400).json({ message: 'Invalid or expired password reset code.' });
+          return;
+        }
+        await db.markOtpUsed(latestOtp.id);
+      } else {
+        const otpRes = await verifyOtpForUser({
+          userId: targetUser.id,
+          purpose: 'FORGOT_PASSWORD',
+          otp: otp.trim(),
+          markUsedImmediately: true,
+        });
+        if (!otpRes.valid) {
+          res.status(otpRes.status || 400).json({ message: otpRes.error });
+          return;
+        }
+      }
+      user = targetUser;
+    } else {
+      if (!token || typeof token !== 'string') {
+        res.status(400).json({ message: 'Password reset token or email verification code is required.' });
+        return;
+      }
 
-    if (new Date(resetRecord.expiresAt).getTime() < Date.now()) {
-      res.status(400).json({ message: 'Password reset token has expired. Please request a new one.' });
-      return;
-    }
+      // Hash incoming token to match database record
+      const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
+      const resetRecord = await db.getPasswordResetTokenByHash(tokenHash);
 
-    const user = await db.getUserById(resetRecord.userId);
-    if (!user) {
-      res.status(400).json({ message: 'User associated with reset token no longer exists.' });
-      return;
+      if (!resetRecord) {
+        res.status(400).json({ message: 'Invalid or expired password reset token.' });
+        return;
+      }
+
+      if (resetRecord.usedAt) {
+        res.status(400).json({ message: 'This password reset token has already been used.' });
+        return;
+      }
+
+      if (new Date(resetRecord.expiresAt).getTime() < Date.now()) {
+        res.status(400).json({ message: 'Password reset token has expired. Please request a new one.' });
+        return;
+      }
+
+      user = await db.getUserById(resetRecord.userId);
+      if (!user) {
+        res.status(400).json({ message: 'User associated with reset token no longer exists.' });
+        return;
+      }
+
+      await db.markPasswordResetTokenUsed(resetRecord.id);
     }
 
     if (user.status === 'suspended') {
@@ -472,9 +739,9 @@ export const resetPassword = async (req: AuthRequest, res: Response): Promise<vo
       return;
     }
 
-    // Mark token used and invalidate other outstanding reset tokens for user
-    await db.markPasswordResetTokenUsed(resetRecord.id);
+    // Invalidate all other outstanding reset tokens & OTPs for user
     await db.invalidateUserResetTokens(user.id);
+    await db.invalidateUserOtps(user.id, 'FORGOT_PASSWORD');
 
     // Invalidate existing sessions/tokens by incrementing tokenVersion
     const nextTokenVersion = (user.tokenVersion || 1) + 1;
@@ -483,6 +750,7 @@ export const resetPassword = async (req: AuthRequest, res: Response): Promise<vo
     await db.updateUser(user.id, {
       password: newHashedPassword,
       tokenVersion: nextTokenVersion,
+      mustChangePassword: false,
       passwordChangedAt: new Date().toISOString(),
     });
 
@@ -554,8 +822,94 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
 };
 
 // ==========================================
-// AUTHENTICATED PASSWORD CHANGE
+// AUTHENTICATED PASSWORD CHANGE (OTP-VERIFIED)
 // ==========================================
+export const requestChangePasswordOtp = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ message: 'Unauthorized: Authentication required.' });
+      return;
+    }
+
+    const { currentPassword } = req.body;
+    if (!currentPassword || typeof currentPassword !== 'string') {
+      res.status(400).json({ message: 'Current password is required.' });
+      return;
+    }
+
+    const userWithPassword = await db.getUserByEmail(req.user.email);
+    if (!userWithPassword || !userWithPassword.password) {
+      res.status(404).json({ message: 'User account not found.' });
+      return;
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, userWithPassword.password);
+    if (!isMatch) {
+      res.status(400).json({ message: 'Incorrect current password.' });
+      return;
+    }
+
+    const cooldown = await checkResendCooldown(userWithPassword.id, 'CHANGE_PASSWORD');
+    if (cooldown > 0) {
+      res.status(429).json({
+        message: `Please wait ${cooldown} seconds before requesting another verification code.`,
+        retryAfterSeconds: cooldown,
+      });
+      return;
+    }
+
+    const { otp } = await issueOtpForUser({
+      userId: userWithPassword.id,
+      email: userWithPassword.email,
+      purpose: 'CHANGE_PASSWORD',
+      expiresMinutes: OTP_EXPIRY_MINUTES,
+      includeLinkToken: false,
+    });
+
+    await emailService.sendPasswordChangeOtpEmail(
+      userWithPassword.email,
+      userWithPassword.name,
+      otp,
+      OTP_EXPIRY_MINUTES
+    );
+
+    res.json({ message: 'Verification code sent to your registered email address.' });
+  } catch (error: any) {
+    res.status(500).json({ message: 'Server error requesting password change code.', error: error.message });
+  }
+};
+
+export const verifyChangePasswordOtp = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ message: 'Unauthorized: Authentication required.' });
+      return;
+    }
+
+    const { otp } = req.body;
+    if (!otp || typeof otp !== 'string') {
+      res.status(400).json({ message: '6-digit verification code is required.' });
+      return;
+    }
+
+    const result = await verifyOtpForUser({
+      userId: req.user.id,
+      purpose: 'CHANGE_PASSWORD',
+      otp: otp.trim(),
+      markUsedImmediately: false,
+    });
+
+    if (!result.valid) {
+      res.status(result.status || 400).json({ message: result.error });
+      return;
+    }
+
+    res.json({ message: 'Email verification confirmed. You may now set your new password.', verified: true });
+  } catch (error: any) {
+    res.status(500).json({ message: 'Server error verifying password change code.', error: error.message });
+  }
+};
+
 export const changePassword = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     if (!req.user) {
@@ -563,7 +917,7 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
       return;
     }
 
-    const { currentPassword, newPassword, confirmPassword } = req.body;
+    const { currentPassword, newPassword, confirmPassword, otp } = req.body;
 
     if (!currentPassword || typeof currentPassword !== 'string') {
       res.status(400).json({ message: 'Current password is required.' });
@@ -592,6 +946,29 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
       return;
     }
 
+    // Require verified OTP (either pre-verified via verifyChangePasswordOtp or supplied inline)
+    const latestOtp = await db.getLatestOtpForUser(userWithPassword.id, 'CHANGE_PASSWORD');
+    if (latestOtp && latestOtp.verifiedAt && !latestOtp.usedAt && new Date(latestOtp.expiresAt).getTime() > Date.now()) {
+      await db.markOtpUsed(latestOtp.id);
+    } else if (otp && typeof otp === 'string') {
+      const otpRes = await verifyOtpForUser({
+        userId: userWithPassword.id,
+        purpose: 'CHANGE_PASSWORD',
+        otp: otp.trim(),
+        markUsedImmediately: true,
+      });
+      if (!otpRes.valid) {
+        res.status(otpRes.status || 400).json({ message: otpRes.error });
+        return;
+      }
+    } else {
+      res.status(403).json({
+        code: 'OTP_VERIFICATION_REQUIRED',
+        message: 'Email OTP verification is required before changing your password.',
+      });
+      return;
+    }
+
     const policyResult = validatePasswordPolicy(newPassword);
     if (!policyResult.valid) {
       res.status(400).json({
@@ -607,8 +984,28 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
     await db.updateUser(userWithPassword.id, {
       password: newHashedPassword,
       tokenVersion: nextTokenVersion,
+      mustChangePassword: false,
       passwordChangedAt: new Date().toISOString(),
     });
+
+    await db.invalidateUserOtps(userWithPassword.id, 'CHANGE_PASSWORD');
+
+    // Issue a fresh JWT & cookie so the active user stays signed in while old sessions are invalidated
+    const jti = uuidv4();
+    const newToken = jwt.sign(
+      {
+        id: userWithPassword.id,
+        email: userWithPassword.email,
+        role: userWithPassword.role,
+        companyId: userWithPassword.companyId,
+        companyRole: userWithPassword.companyRole,
+        tokenVersion: nextTokenVersion,
+        jti,
+      },
+      config.jwtSecret,
+      { expiresIn: config.jwtExpiresIn as jwt.SignOptions['expiresIn'] }
+    );
+    setAuthCookie(res, newToken);
 
     try {
       if (userWithPassword.role === 'recruiter' && userWithPassword.companyId) {
@@ -632,6 +1029,8 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
 
     res.json({
       message: 'Password changed successfully.',
+      token: newToken,
+      mustChangePassword: false,
     });
   } catch (error: any) {
     console.error('Error changing password:', error);

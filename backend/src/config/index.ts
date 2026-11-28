@@ -11,18 +11,23 @@ const hasMysqlEnv = Boolean(process.env.DB_USER && process.env.DB_PASSWORD && pr
 const dbMode = rawDbMode === 'mysql' ? 'mysql' : (rawDbMode === 'json' ? 'json' : (hasMysqlEnv ? 'mysql' : 'json'));
 
 if (!['mysql', 'json'].includes(dbMode)) {
-  throw new Error(`Invalid DB_MODE "${dbMode}". Use "mysql" or "json".`);
+  throw new Error(`[Startup:Config] Invalid DB_MODE "${dbMode}". Use "mysql" or "json".`);
 }
 if (dbMode === 'json' && !['development', 'test'].includes(nodeEnv)) {
-  throw new Error('DB_MODE=json is only permitted in development or test environments.');
+  throw new Error('[Startup:Config] DB_MODE=json is only permitted in development or test environments.');
 }
 if (dbMode === 'mysql' && (!process.env.DB_USER || !process.env.DB_PASSWORD || !process.env.DB_NAME)) {
-  throw new Error('DB_USER, DB_PASSWORD, and DB_NAME must be provided through environment variables when DB_MODE=mysql.');
+  const missing = [
+    !process.env.DB_USER && 'DB_USER',
+    !process.env.DB_PASSWORD && 'DB_PASSWORD',
+    !process.env.DB_NAME && 'DB_NAME',
+  ].filter(Boolean).join(', ');
+  throw new Error(`[Startup:Config] Missing required MySQL environment variable(s): ${missing} when DB_MODE=mysql.`);
 }
 
 const jwtSecret = process.env.JWT_SECRET || (nodeEnv === 'development' || nodeEnv === 'test' ? 'talenthub-super-secret-azure-enterprise-key-2026-minimum-32-chars' : '');
 if (!jwtSecret || jwtSecret.length < 32) {
-  throw new Error('JWT_SECRET must be set to a random value of at least 32 characters.');
+  throw new Error('[Startup:Config] JWT_SECRET must be set to a value of at least 32 characters.');
 }
 
 const rawCorsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
@@ -60,13 +65,19 @@ export const config = {
   authCookieName: 'talenthub_token',
   passwordResetExpiresMinutes: parseInt(process.env.PASSWORD_RESET_EXPIRES_MINUTES || '15', 10),
 
-  // SMTP Email Configuration for password reset and notifications
+  // SMTP Email Configuration for password reset, OTP verification, and job alerts
   email: {
     host: process.env.SMTP_HOST || '',
     port: parseInt(process.env.SMTP_PORT || '587', 10),
     user: process.env.SMTP_USER || '',
     password: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || 'TalentHub Security <no-reply@talenthub.com>',
+    from:
+      process.env.SMTP_FROM ||
+      (process.env.SMTP_FROM_EMAIL
+        ? `${process.env.SMTP_FROM_NAME || 'TalentHub'} <${process.env.SMTP_FROM_EMAIL}>`
+        : 'TalentHub Security <no-reply@talenthub.com>'),
+    fromName: process.env.SMTP_FROM_NAME || 'TalentHub',
+    fromEmail: process.env.SMTP_FROM_EMAIL || 'no-reply@talenthub.com',
     secure: process.env.SMTP_SECURE === 'true',
   },
 
