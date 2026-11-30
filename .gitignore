@@ -52,3 +52,6 @@ crash.*.log
 activity-log-final-inspection.txt
 activity-log-inspection.txt
 missing-inspection.txt
+# Local uploaded files
+backend/uploads/*
+!backend/uploads/resumes/
