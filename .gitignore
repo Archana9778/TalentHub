@@ -52,3 +52,33 @@ crash.*.log
 activity-log-final-inspection.txt
 activity-log-inspection.txt
 missing-inspection.txt
+
+# Environment secrets
+.env
+**/.env
+
+# Node.js generated files
+**/node_modules/
+**/dist/
+
+# Database backups
+talenthub_backup.sql
+
+# Temporary inspection logs
+activity-log-final-inspection.txt
+activity-log-inspection.txt
+missing-inspection.txt
+
+# Terraform generated files and state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Local Terraform backups
+infrastructure/terraform/backup-before-aks/
+
+# Local backup files
+*.backup
