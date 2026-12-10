@@ -1,0 +1,9 @@
+
+apiVersion: approuting.kubernetes.azure.com/v1alpha1
+kind: DefaultDomainCertificate
+metadata:
+  name: talenthub-cert
+  namespace: talenthub
+spec:
+  target:
+    secret: talenthub-tls
