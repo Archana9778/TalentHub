@@ -1,0 +1,54 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talenthub-backend
+  namespace: talenthub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: talenthub-backend
+  template:
+    metadata:
+      labels:
+        app: talenthub-backend
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: talenthub-backend
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: backend
+          image: talenthubregistry2026.azurecr.io/talenthub-backend:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: talenthub-config
+            - secretRef:
+                name: talenthub-secrets
+          startupProbe:
+            tcpSocket:
+              port: 5000
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            tcpSocket:
+              port: 5000
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi

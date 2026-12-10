@@ -1,0 +1,35 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: talenthub-config
+  namespace: talenthub
+data:
+  NODE_ENV: "production"
+  PORT: "5000"
+
+  DB_MODE: "mysql"
+  DB_DRIVER: "mysql2"
+  DB_HOST: "talenthub-mysql-server.mysql.database.azure.com"
+  DB_PORT: "3306"
+  DB_NAME: "talenthub"
+  DB_SSL: "true"
+  DB_POOL_MIN: "2"
+  DB_POOL_MAX: "10"
+  DB_CONNECTION_LIMIT: "10"
+
+  STORAGE_PROVIDER: "azure"
+  AZURE_STORAGE_ACCOUNT_NAME: "talenthubfiles14"
+  AZURE_STORAGE_CONTAINER_NAME: "talenthub-resumes"
+  AZURE_STORAGE_LOGO_CONTAINER_NAME: "talenthub-company-logos"
+
+  MAX_RESUME_SIZE_MB: "10"
+  RESUME_MAX_FILE_SIZE_MB: "10"
+  RESUME_SAS_EXPIRY_MINUTES: "15"
+
+  JWT_EXPIRES_IN: "7d"
+  PASSWORD_RESET_EXPIRES_MINUTES: "15"
+
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_SECURE: "false"
