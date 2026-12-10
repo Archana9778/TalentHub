@@ -1,0 +1,45 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talenthub-frontend
+  namespace: talenthub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: talenthub-frontend
+  template:
+    metadata:
+      labels:
+        app: talenthub-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: talenthubregistry2026.azurecr.io/talenthub-frontend:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            - name: BACKEND_HOST
+              value: "backend"
+            - name: BACKEND_PORT
+              value: "5000"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
