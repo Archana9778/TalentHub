@@ -1,4 +1,4 @@
-﻿name: TalentHub Backend CI
+name: TalentHub Backend CI
 
 on:
   push:
@@ -44,3 +44,6 @@ jobs:
 
       - name: Build backend
         run: npm run build
+
+      - name: Build backend Docker image
+        run: docker build -t talenthub-backend:${{ github.sha }} .
