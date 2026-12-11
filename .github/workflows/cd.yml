@@ -1,0 +1,48 @@
+
+name: TalentHub CD - Deploy to AKS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy TalentHub to AKS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Connect to AKS
+        uses: azure/k8s-set-context@v4
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+
+      - name: Update backend deployment
+        run: |
+          kubectl set image deployment/talenthub-backend \
+            backend=talenthubregistry2026.azurecr.io/talenthub-backend:latest \
+            -n talenthub
+
+      - name: Update frontend deployment
+        run: |
+          kubectl set image deployment/talenthub-frontend \
+            frontend=talenthubregistry2026.azurecr.io/talenthub-frontend:latest \
+            -n talenthub
+
+      - name: Verify backend rollout
+        run: |
+          kubectl rollout status deployment/talenthub-backend \
+            -n talenthub --timeout=180s
+
+      - name: Verify frontend rollout
+        run: |
+          kubectl rollout status deployment/talenthub-frontend \
+            -n talenthub --timeout=180s
