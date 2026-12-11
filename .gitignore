@@ -82,3 +82,8 @@ infrastructure/terraform/backup-before-aks/
 
 # Local backup files
 *.backup
+
+
+#kubernetes configuration files conatining sensitive information
+talenthub-kubeconfig
+talenthub-kubeconfig-admin
